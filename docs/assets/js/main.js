@@ -263,18 +263,18 @@
       el("line", { x1: L, x2: L + pw, y1: y(v), y2: y(v), stroke: C.grid }, g);
       el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 12, fill: C.muted }, g, log ? v : v.toFixed(2));
     });
-    const avg = m === "R1" ? 0.82 : 5.28, chance = m === "R1" ? 0.002 : 258;
+    const avg = { R1: 0.82, MR: 5.28, RSA: 0.53 }[m], chance = { R1: 0.002, MR: 258, RSA: 0 }[m];
     el("line", { x1: L, x2: L + pw, y1: y(avg), y2: y(avg), stroke: C.blueDark, "stroke-width": 1.6, "stroke-dasharray": "6 4" }, g);
     el("text", { x: L + pw + 8, y: y(avg) + 4, "font-size": 13, fill: C.blueDark, "font-weight": 600 }, g, `mean ${avg}`);
     el("line", { x1: L, x2: L + pw, y1: y(chance), y2: y(chance), stroke: C.muted, "stroke-dasharray": "2 3" }, g);
-    el("text", { x: L + pw + 8, y: y(chance) + (m === "R1" ? -4 : 4), "font-size": 12, fill: C.muted }, g, `chance ${chance}`);
+    el("text", { x: L + pw + 8, y: y(chance) + (m === "MR" ? 4 : -4), "font-size": 12, fill: C.muted }, g, `chance ${chance}`);
     const bw = pw / 8;
     vals.forEach((v, i) => {
       const x = L + i * bw + bw * 0.18, w = bw * 0.64, y0 = log ? y(1) : y(0);
       const r = el("rect", { x, y: Math.min(y(v), y0), width: w, height: Math.max(1.5, Math.abs(y0 - y(v))), rx: 3, fill: C.blue }, g);
       el("text", { x: x + w / 2, y: y(v) - 6, "text-anchor": "middle", "font-size": 12, fill: C.ink, stroke: "#fff", "stroke-width": 4, "paint-order": "stroke" }, g, v.toFixed(2));
       el("text", { x: x + w / 2, y: H - 12, "text-anchor": "middle", "font-size": 13, fill: C.ink2 }, g, S[i]);
-      r.addEventListener("mousemove", (e) => showTip(e, `<b>${S[i]}</b><br>${m === "R1" ? "R@1" : "Mean Rank"} ${v.toFixed(2)}`));
+      r.addEventListener("mousemove", (e) => showTip(e, `<b>${S[i]}</b><br>${{ R1: "R@1", MR: "Mean Rank", RSA: "RSA" }[m]} ${v.toFixed(2)}`));
       r.addEventListener("mouseleave", hideTip);
     });
     el("line", { x1: L, x2: L, y1: T, y2: T + ph, stroke: "#9aa3b2" }, g);
@@ -282,21 +282,23 @@
 
   // ------------------------------------------------------------------ cross-subject heatmap
   renderers.cross = function () {
-    const { space, metric } = state.cross, M = D[space][metric], S = D.subjects;
+    const { space, metric } = state.cross, S = D.subjects;
+    // RSA is reported in the paper for the pairwise rotations only
+    const isRSA = metric === "RSA", M = isRSA ? D.pairwise.RSA : D[space][metric];
     const W = 470, H = 450, L = 60, T = 20, cell = 46;
     const g = svg(W, H, document.getElementById("cross-chart"));
     const allMR = offDiag(D.pairwise.MR).concat(offDiag(D.shared.MR));
     const maxMR = Math.max(...allMR);
-    const tcol = (v) => metric === "R1" ? (v - 0.3) / 0.7 : 1 - Math.log(v) / Math.log(maxMR);
+    const tcol = (v) => metric === "R1" ? (v - 0.3) / 0.7 : isRSA ? (v - 0.45) / 0.3 : 1 - Math.log(v) / Math.log(maxMR);
     M.forEach((r, i) => r.forEach((v, j) => {
       const x = L + j * cell, yy = T + i * cell;
       if (i === j) { el("rect", { x, y: yy, width: cell - 2, height: cell - 2, rx: 3, fill: "#e4e6ea" }, g); return; }
       const fill = lerpColor(GREENS, tcol(v));
       const rc = el("rect", { x, y: yy, width: cell - 2, height: cell - 2, rx: 3, fill }, g);
       el("text", { x: x + cell / 2 - 1, y: yy + cell / 2 + 4, "text-anchor": "middle", "font-size": 12, fill: lum(fill) < 0.45 ? "#fff" : C.ink, "pointer-events": "none" }, g,
-        metric === "R1" ? v.toFixed(2).slice(1) : v.toFixed(1));
-      const other = D[space === "shared" ? "pairwise" : "shared"][metric][i][j];
-      rc.addEventListener("mousemove", (e) => showTip(e,
+        metric === "MR" ? v.toFixed(1) : v.toFixed(2).slice(1));
+      const other = isRSA ? null : D[space === "shared" ? "pairwise" : "shared"][metric][i][j];
+      rc.addEventListener("mousemove", (e) => showTip(e, isRSA ? `<b>${S[i]} – ${S[j]}</b><br>RSA ${v.toFixed(2)}` :
         `<b>${S[i]} → ${S[j]}</b><br>${space === "shared" ? "Shared space" : "Pairwise rotation"}: ${metric === "R1" ? "R@1" : "Mean Rank"} ${v.toFixed(2)}` +
         `<br><span style="opacity:.75">${space === "shared" ? "Pairwise" : "Shared"}: ${other.toFixed(2)}</span>`));
       rc.addEventListener("mouseleave", hideTip);
@@ -308,7 +310,13 @@
     el("text", { x: 14, y: T + 4 * cell, "text-anchor": "middle", "font-size": 13, fill: C.ink2, transform: `rotate(-90 14 ${T + 4 * cell})` }, g, "query subject s");
     el("text", { x: L + 4 * cell, y: T + 8 * cell + 36, "text-anchor": "middle", "font-size": 13, fill: C.ink2 }, g, "retrieved from subject t");
 
-    const fmt = (v) => metric === "R1" ? v.toFixed(2) : v.toFixed(2);
+    const fmt = (v) => v.toFixed(2);
+    if (isRSA) {
+      document.getElementById("cross-summary").innerHTML =
+        `<div class="kpi"><div class="v">${fmt(mean(offDiag(M)))}</div><div class="l">mean RSA over subject pairs (pairwise rotations)</div></div>` +
+        `<p class="hint">RSA compares the global geometry of two subjects (their RDMs on the 515 test images), independently of retrieval. Reported for the pairwise rotations, as in the paper.</p>`;
+      return;
+    }
     const cur = mean(offDiag(M)), pw = mean(offDiag(D.pairwise[metric])), sh = mean(offDiag(D.shared[metric]));
     const minP = Math.min(...offDiag(D.pairwise.R1)), minS = Math.min(...offDiag(D.shared.R1));
     document.getElementById("cross-summary").innerHTML =

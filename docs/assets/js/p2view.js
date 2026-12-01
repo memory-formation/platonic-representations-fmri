@@ -1,0 +1,328 @@
+/* Figures built from the second batch of real data (window.P2): shared-space axes, within-subject repeats,
+   RSA matrices, data quality, cross-subject examples and brain-to-brain reconstruction maps. */
+(function () {
+  "use strict";
+  const P = window.P2, H = window.HIW_DATA, D = window.PAPER_DATA;
+  if (!P) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  const C = { ink: "#1d2330", ink2: "#4a5263", muted: "#6b7280", grid: "#e3e7ee", blueDark: "#1f3b73", blue: "#4c6b9f",
+    green: "#68904c", greenLight: "#d4dfcc", greenDark: "#3f6b2a", maroon: "#8b1e3f" };
+  const thumb = (id) => `assets/hiw/thumbs/${id}.jpg`;
+  const EX = H ? H.examples : [];
+  const caption = (id) => (EX.find((e) => e.nsdId === id) || {}).caption || "";
+  function el(tag, attrs, parent, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const tip = $("tooltip");
+  function showTip(e, html) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 140) + "px";
+    tip.style.top = Math.min(e.clientY + 14, innerHeight - 150) + "px";
+  }
+  const hideTip = () => (tip.style.opacity = 0);
+  function chips(host, items, onPick, initial) {
+    host.innerHTML = "";
+    items.forEach(([value, html]) => {
+      const b = document.createElement("button");
+      b.className = "chip" + (value === initial ? " on" : "");
+      b.innerHTML = html;
+      b.addEventListener("click", () => { host.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b)); onPick(value); });
+      host.appendChild(b);
+    });
+  }
+  // shared-space coordinates rescaled like the How-it-works widget (one scale for all subjects)
+  const SCALE = (() => {
+    if (!H) return 1;
+    const r = Object.values(H.shared).flat().map((p) => Math.hypot(p[0], p[1])).sort((a, b) => a - b);
+    return 0.9 / r[Math.floor(0.97 * (r.length - 1))];
+  })();
+  const sc = (p) => [p[0] * SCALE, -p[1] * SCALE];
+
+  // ------------------------------------------------------------------ 1. axes of the shared space
+  (function axes() {
+    const host = $("axes-widget");
+    if (!host) return;
+    host.innerHTML = `
+      <div class="axes-chips" id="axes-chips"></div>
+      <div class="axes-main">
+        <div class="axes-maps">
+          <div class="axes-group"><span class="tag-sm">Group (8 subjects)</span><img id="axes-group" alt="group cortical map"></div>
+          <div class="axes-subjects" id="axes-subjects"></div>
+          <img class="axes-cbar" src="assets/p2/axes/colorbar.png" alt="colour scale">
+        </div>
+        <div class="axes-images">
+          <span class="tag-sm pos">Highest scores</span><div class="axes-strip" id="axes-top"></div>
+          <span class="tag-sm neg">Lowest scores</span><div class="axes-strip" id="axes-bottom"></div>
+          <p class="axes-parcels" id="axes-parcels"></p>
+        </div>
+      </div>`;
+    const order = P.axes.filter((a) => a.label !== "mixed").concat(P.axes.filter((a) => a.label === "mixed"));
+    chips($("axes-chips"), order.map((a) => [a.axis, a.label === "mixed" ? `axis ${a.axis + 1} (mixed)` : a.label]), show, 1);
+    const subj = $("axes-subjects");
+    for (let s = 1; s <= 8; s++) subj.insertAdjacentHTML("beforeend", `<figure><img id="axes-S${s}" alt="S${s}"><figcaption>S${s}</figcaption></figure>`);
+    function strip(hostId, ids) {
+      $(hostId).innerHTML = ids.slice(0, 8).map((id) => `<img src="${thumb(id)}" alt="" data-id="${id}">`).join("");
+    }
+    function show(k) {
+      const a = P.axes.find((x) => x.axis === k);
+      $("axes-group").src = `assets/p2/axes/axis${k}_group.webp`;
+      for (let s = 1; s <= 8; s++) $(`axes-S${s}`).src = `assets/p2/axes/axis${k}_S${s}.webp`;
+      strip("axes-top", a.top); strip("axes-bottom", a.bottom);
+      const nice = a.parcels.map((p) => p.replace(/^([LR])_/, "$1 ")).join(", ");
+      $("axes-parcels").innerHTML = `<strong>Strongest regions</strong> (HCP-MMP1): ${nice}`;
+    }
+    show(1);
+  })();
+
+  // ------------------------------------------------------------------ 2. within-subject repeats
+  (function within() {
+    const host = $("within-widget");
+    if (!host || !H) return;
+    const st = { s: "S1", id: EX[0].nsdId };
+    host.innerHTML = `
+      <div class="wi-controls"><div class="wi-thumbs" id="wi-thumbs"></div>
+        <div class="toggle" id="wi-subj"><button data-v="S1" class="on">S1</button><button data-v="S2">S2</button></div></div>
+      <div class="wi-flow">
+        <div class="wi-img"><img id="wi-image" alt=""></div>
+        <svg class="wi-fan" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2,150 C22,150 18,50 38,50"/><path d="M2,150 L38,150"/><path d="M2,150 C22,150 18,250 38,250"/></svg>
+        <div class="wi-maps" id="wi-maps"></div>
+        <svg class="wi-fan" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2,50 C22,50 18,150 38,150"/><path d="M2,150 L38,150"/><path d="M2,250 C22,250 18,150 38,150"/></svg>
+        <div class="wi-space"><span class="tag-sm">Shared space 𝒵</span><svg id="wi-cloud" viewBox="-1.12 -1.12 2.24 2.24"></svg></div>
+      </div>
+      <img class="wi-cbar" src="assets/p2/within/colorbar.png" alt="colour scale: z-scored single-trial response">`;
+    chips($("wi-thumbs"), EX.map((e) => [e.nsdId, `<img src="assets/hiw/img_${e.nsdId}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
+    $("wi-subj").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $("wi-subj").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      st.s = b.dataset.v; draw();
+    });
+    const REP = ["#1f3b73", "#4c6b9f", "#8fa7cf"];
+    function draw() {
+      $("wi-image").src = `assets/hiw/img_${st.id}.jpg`;
+      const info = P.within[`${st.s}_${st.id}`] || [];
+      $("wi-maps").innerHTML = info.map((r, k) => `<figure><img src="assets/p2/within/${st.s}_${st.id}_rep${r.rep}.webp" alt="single-trial map, repeat ${r.rep}">
+        <figcaption><span class="dot" style="background:${REP[k]}"></span><b>rep ${r.rep}</b> · session ${r.session}, trial ${r.trial_in_session}</figcaption></figure>`).join("");
+      const svg = $("wi-cloud"); svg.innerHTML = "";
+      H.shared[st.s].forEach((p) => { const [x, y] = sc(p); el("circle", { cx: x, cy: y, r: 0.018, fill: "#9aa3b2", "fill-opacity": 0.45 }, svg); });
+      const reps = P.reps[st.s][String(st.id)] || [];
+      const pts = reps.map(sc), m = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
+      el("circle", { cx: m[0], cy: m[1], r: 0.16, fill: "none", stroke: C.green, "stroke-width": 0.015, "stroke-dasharray": "0.04 0.03" }, svg);
+      pts.forEach(([x, y], k) => el("circle", { cx: x, cy: y, r: 0.075, fill: REP[k], stroke: "#fff", "stroke-width": 0.015 }, svg));
+    }
+    draw();
+  })();
+
+  // ------------------------------------------------------------------ 3. RSA with the real matrices (S1)
+  (function rsaReal() {
+    const host = $("fig-rsa");
+    if (!host || !P.rsa) return;
+    const svg = host.querySelector("svg");
+    if (!svg) return;
+    // replace the two illustrative RDMs (drawn by extra.js at x 330, y 15 / 145) with the real 40 x 40 matrices
+    [...svg.querySelectorAll("rect")].filter((r) => +r.getAttribute("x") >= 320 && +r.getAttribute("x") < 430).forEach((r) => r.remove());
+    const cats = [...new Set(P.rsa.category)];
+    const CAT = ["#5b8f3a", "#c08a1e", "#3d6ab3", "#7b5ea7"];
+    const all = P.rsa.rep1.flat().concat(P.rsa.rep2.flat()).filter((v) => v > 0).sort((a, b) => a - b);
+    const lo = all[Math.floor(all.length * 0.02)], hi = all[Math.floor(all.length * 0.98)];
+    [[P.rsa.rep1, 15], [P.rsa.rep2, 145]].forEach(([M, y0]) => {
+      const cs = 2.25, x0 = 330;
+      M.forEach((row, i) => row.forEach((v, j) => {
+        const t = i === j ? 0 : Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+        el("rect", { x: x0 + j * cs, y: y0 + i * cs, width: cs + 0.05, height: cs + 0.05, fill: `rgba(31,59,115,${0.06 + 0.9 * t})` }, svg);
+      }));
+      P.rsa.category.forEach((c, i) => {
+        const col = CAT[cats.indexOf(c)];
+        el("rect", { x: x0 - 6, y: y0 + i * cs, width: 4, height: cs + 0.05, fill: col }, svg);
+        el("rect", { x: x0 + i * cs, y: y0 - 6, width: cs + 0.05, height: 4, fill: col }, svg);
+      });
+    });
+    const leg = document.createElement("p");
+    leg.className = "fig-note";
+    leg.innerHTML = "Real RDMs of S1 for 40 test images (" + cats.map((c, k) => `<span style="color:${CAT[k]};font-weight:600">${c}</span>`).join(", ") + "): the block structure is the same in both repeats.";
+    host.appendChild(leg);
+  })();
+
+  // ------------------------------------------------------------------ 4. data quality vs retrieval
+  (function quality() {
+    const host = $("quality-chart");
+    if (!host || !D) return;
+    host.innerHTML = "";
+    const s = el("svg", { viewBox: "0 0 600 300", role: "img" }, host);
+    const X0 = 70, Y0 = 250, W = 470, Hh = 210;
+    const xs = P.quality.map((q) => q.ncsnr_nsdgeneral), lo = 0.24, hi = 0.45;
+    const x = (v) => X0 + (v - lo) / (hi - lo) * W, y = (v) => Y0 - (v - 0.55) / 0.47 * Hh;
+    [0.6, 0.7, 0.8, 0.9, 1.0].forEach((v) => {
+      el("line", { x1: X0, x2: X0 + W, y1: y(v), y2: y(v), stroke: C.grid }, s);
+      el("text", { x: X0 - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: C.muted }, s, v.toFixed(1));
+    });
+    [0.25, 0.3, 0.35, 0.4, 0.45].forEach((v) => el("text", { x: x(v), y: Y0 + 18, "text-anchor": "middle", "font-size": 11, fill: C.muted }, s, v.toFixed(2)));
+    P.quality.forEach((q, k) => {
+      const r1 = D.within.R1[k], full = q.sessions === 40;
+      const c = el("circle", { cx: x(q.ncsnr_nsdgeneral), cy: y(r1), r: 7, fill: full ? C.blue : "#fff", stroke: C.blue, "stroke-width": 2 }, s);
+      const left = q.subject === 1;   // S1 and S2 nearly overlap: label S1 on the left
+      el("text", { x: x(q.ncsnr_nsdgeneral) + (left ? -11 : 11), y: y(r1) + 4, "font-size": 12, fill: C.ink, "text-anchor": left ? "end" : "start" }, s, `S${q.subject}`);
+      c.addEventListener("mousemove", (e) => showTip(e, `<b>S${q.subject}</b><br>noise-ceiling SNR ${q.ncsnr_nsdgeneral.toFixed(2)}<br>${q.sessions} sessions · R@1 ${r1.toFixed(2)}`));
+      c.addEventListener("mouseleave", hideTip);
+    });
+    el("text", { x: X0 + W / 2, y: Y0 + 40, "text-anchor": "middle", "font-size": 12, fill: C.ink2 }, s, "signal-to-noise ratio (NSD ncsnr, visual cortex)");
+    el("text", { x: 18, y: Y0 - Hh / 2, "text-anchor": "middle", "font-size": 12, fill: C.ink2, transform: `rotate(-90 18 ${Y0 - Hh / 2})` }, s, "within-subject R@1");
+    el("circle", { cx: X0 + 8, cy: 20, r: 6, fill: C.blue }, s);
+    el("text", { x: X0 + 20, y: 24, "font-size": 11.5, fill: C.ink2 }, s, "40 sessions");
+    el("circle", { cx: X0 + 112, cy: 20, r: 6, fill: "#fff", stroke: C.blue, "stroke-width": 2 }, s);
+    el("text", { x: X0 + 124, y: 24, "font-size": 11.5, fill: C.ink2 }, s, "30–32 sessions");
+  })();
+
+  // ------------------------------------------------------------------ 5. cross-subject examples
+  (function cross() {
+    const host = $("cross-widget");
+    if (!host || !H) return;
+    host.innerHTML = `<div class="cx-head"><div class="cx-legend" id="cx-legend"></div>
+      <div class="toggle" id="cx-mode"><button data-v="before">Own spaces</button><button data-v="after" class="on">Shared space</button></div></div>
+      <svg id="cx-svg" viewBox="-1.12 -1.12 2.24 2.24"></svg>`;
+    const COL = ["#5b8f3a", "#c08a1e", "#3d6ab3", "#7b5ea7"];
+    const ids = [...new Set(P.cross.map((r) => r.id))];
+    $("cx-legend").innerHTML = ids.map((id, k) => `<span><img src="assets/hiw/img_${id}.jpg" alt="" style="border-color:${COL[k]}"></span>`).join("");
+    const svg = $("cx-svg");
+    el("circle", { cx: 0, cy: 0, r: 1.08, fill: C.greenLight, "fill-opacity": 0.55, stroke: C.green, "stroke-width": 0.012 }, svg);
+    H.shared.S1.forEach((p) => { const [x, y] = sc(p); el("circle", { cx: x, cy: y, r: 0.012, fill: "#9aa3b2", "fill-opacity": 0.35 }, svg); });
+    const lay = el("g", {}, svg);
+    // the before/after coordinates come from different PCAs: rescale each stage to fill the panel
+    const scale = {};
+    ["before", "after"].forEach((stg) => {
+      const r = Math.max(...P.cross.filter((q) => q.stage === stg).map((q) => Math.hypot(q.x, q.y)));
+      scale[stg] = 0.95 / r;
+    });
+    const dots = P.cross.filter((q) => q.stage === "after").map((q) => {
+      const c = el("circle", { r: 0.045, fill: COL[ids.indexOf(q.id)], stroke: "#fff", "stroke-width": 0.012 }, lay);
+      const t = el("text", { "font-size": 0.065, fill: C.ink2, "text-anchor": "middle", "pointer-events": "none" }, lay, `S${q.s}`);
+      c.addEventListener("mousemove", (e) => showTip(e, `<img src="${thumb(q.id)}" alt="">S${q.s}`));
+      c.addEventListener("mouseleave", hideTip);
+      return { q, c, t };
+    });
+    let mode = "after", anim = null;
+    const pos = (q, stg) => { const r = P.cross.find((z) => z.s === q.s && z.id === q.id && z.stage === stg); return [r.x * scale[stg], -r.y * scale[stg]]; };
+    function place(k) {
+      dots.forEach(({ q, c, t }) => {
+        const a = pos(q, "before"), b = pos(q, "after"), x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k;
+        c.setAttribute("cx", x); c.setAttribute("cy", y); t.setAttribute("x", x); t.setAttribute("y", y - 0.06);
+        t.setAttribute("opacity", k > 0.5 ? 0 : 1);
+      });
+    }
+    place(1);
+    $("cx-mode").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || b.dataset.v === mode) return;
+      $("cx-mode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      mode = b.dataset.v; cancelAnimationFrame(anim);
+      const from = mode === "after" ? 0 : 1, to = 1 - from, t0 = performance.now();
+      const step = (now) => { const k = Math.min(1, (now - t0) / 1000), e2 = k < 0.5 ? 4 * k ** 3 : 1 - Math.pow(-2 * k + 2, 3) / 2; place(from + (to - from) * e2); if (k < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+    });
+  })();
+
+  // ------------------------------------------------------------------ 6. brain-to-brain reconstruction card
+  (function recon() {
+    const host = $("recon-widget"), Q = window.P3;
+    if (!host || !Q) return;
+    const st = { id: Q.examples[0], src: 2, tgt: 1 };
+    const btns = (arr, cur) => arr.map((v) => `<button data-v="${v}" class="${v === cur ? "on" : ""}">S${v}</button>`).join("");
+    host.innerHTML = `
+      <div class="rc-head"><div class="rc-thumbs" id="rc-thumbs"></div>
+        <div class="rc-sel"><span class="hint-sm">from</span><div class="toggle small" id="rc-src">${btns(Q.sources, st.src)}</div>
+          <span class="hint-sm">to</span><div class="toggle small" id="rc-tgt">${btns(Q.targets, st.tgt)}</div></div></div>
+      <div class="rc-flow">
+        <div class="rc-node img"><img id="rc-img" alt=""><span>image</span></div>
+        <div class="rc-arrow">→</div>
+        <div class="rc-node map"><img id="rc-source" alt="measured map of the source subject"><span id="rc-source-lab"></span></div>
+        <div class="rc-arrow">→</div>
+        <div class="rc-node"><svg class="rc-trap" viewBox="0 0 48 62"><polygon points="2,2 46,13 46,49 2,60"/><text x="23" y="36" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan id="rc-f" font-size="9" dy="4"></tspan></text></svg><span>encoder</span></div>
+        <div class="rc-arrow">→</div>
+        <div class="rc-node"><div class="rc-z">𝒵</div><span>shared space</span></div>
+        <div class="rc-arrow">→</div>
+        <div class="rc-node"><svg class="rc-trap" viewBox="0 0 48 62"><polygon points="2,13 46,2 46,60 2,49"/><text x="25" y="36" text-anchor="middle"><tspan font-style="italic">D</tspan><tspan id="rc-d" font-size="9" dy="4"></tspan></text></svg><span id="rc-d-lab"></span></div>
+        <div class="rc-arrow">→</div>
+        <div class="rc-node map"><img id="rc-pred" alt="predicted map"><span id="rc-pred-lab"></span></div>
+        <div class="rc-arrow both">⇄<small>Pearson r</small><b id="rc-r">…</b></div>
+        <div class="rc-node map"><img id="rc-meas" alt="measured map of the target subject"><span id="rc-meas-lab"></span></div>
+      </div>
+      <img class="rc-cbar" src="assets/p3/recon/colorbar.png" alt="colour scale">
+      <p class="hint-sm rc-foot">r is computed between the predicted and measured maps within visual cortex (nsdgeneral) for this image.
+        Choosing the same subject as source and target gives the within-subject prediction.</p>
+      <p class="rc-sub">How well each vertex is predicted for target S1 (Pearson r over the 515 test images)</p>
+      <div class="rc-grid two">
+        <figure><img src="assets/p2/recon/r_within.webp" alt=""><figcaption>S1's decoder, S1's embeddings</figcaption></figure>
+        <figure><img src="assets/p2/recon/r_cross.webp" alt=""><figcaption>S1's decoder, other subjects' embeddings (mean of 7)</figcaption></figure>
+      </div>
+      <img class="rc-cbar" src="assets/p2/recon/colorbar_r.png" alt="colour scale for r">`;
+    chips($("rc-thumbs"), Q.examples.map((id) => [id, `<img src="assets/hiw/img_${id}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
+    [["rc-src", "src"], ["rc-tgt", "tgt"]].forEach(([id, key]) => $(id).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      st[key] = +b.dataset.v; draw();
+    }));
+    function draw() {
+      const { id, src, tgt } = st;
+      $("rc-img").src = `assets/hiw/img_${id}.jpg`;
+      $("rc-source").src = `assets/p3/recon/measured_S${src}_${id}.webp`;
+      $("rc-source-lab").textContent = `measured S${src}`;
+      $("rc-f").textContent = `S${src}`; $("rc-d").textContent = `S${tgt}`;
+      $("rc-d-lab").textContent = `decoder of S${tgt}`;
+      $("rc-pred").src = `assets/p3/recon/pred_S${src}_to_S${tgt}_${id}.webp`;
+      $("rc-pred-lab").textContent = src === tgt ? `predicted S${tgt} (own)` : `predicted S${tgt}`;
+      $("rc-meas").src = `assets/p3/recon/measured_S${tgt}_${id}.webp`;
+      $("rc-meas-lab").textContent = `measured S${tgt}`;
+      const r = Q.r[`${src}_${tgt}_${id}`];
+      $("rc-r").textContent = r === undefined ? "–" : r.toFixed(2);
+    }
+    draw();
+  })();
+
+  // ------------------------------------------------------------------ 7. stable part + residual = trial (decomposition)
+  (function decomp() {
+    const host = $("decomp-widget");
+    if (!host || !H) return;
+    const st = { s: "S1", id: EX[0].nsdId };
+    host.innerHTML = `
+      <div class="wi-controls"><div class="wi-thumbs" id="dc-thumbs"></div>
+        <div class="toggle" id="dc-subj"><button data-v="S1" class="on">S1</button><button data-v="S2">S2</button></div></div>
+      <div class="dc-flow">
+        <div class="wi-img"><img id="dc-image" alt=""></div>
+        <svg class="wi-fan" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2,150 C22,150 18,50 38,50"/><path d="M2,150 L38,150"/><path d="M2,150 C22,150 18,250 38,250"/></svg>
+        <div class="dc-rows" id="dc-rows"></div>
+        <svg class="wi-fan" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2,50 C22,50 18,150 38,150"/><path d="M2,150 L38,150"/><path d="M2,250 C22,250 18,150 38,150"/></svg>
+        <div class="dc-f"><svg viewBox="0 0 52 72"><polygon points="2,2 50,15 50,57 2,70"/><text x="24" y="42" text-anchor="middle">f</text></svg></div>
+        <div class="rc-arrow">→</div>
+        <div class="dc-z"><svg id="dc-cloud" viewBox="-1.12 -1.12 2.24 2.24"></svg><span>three trials, one point</span></div>
+      </div>
+      <div class="dc-legend"><span><b>stable part</b>: projection onto the 128 embedding dimensions</span>
+        <span><b>residual</b>: everything the encoder ignores</span><span><b>trial</b>: the measured single-trial map</span></div>`;
+    chips($("dc-thumbs"), EX.map((e) => [e.nsdId, `<img src="assets/hiw/img_${e.nsdId}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
+    $("dc-subj").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      $("dc-subj").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      st.s = b.dataset.v; draw();
+    });
+    const REP = ["#1f3b73", "#4c6b9f", "#8fa7cf"];
+    function draw() {
+      $("dc-image").src = `assets/hiw/img_${st.id}.jpg`;
+      const info = P.within[`${st.s}_${st.id}`] || [];
+      $("dc-rows").innerHTML = info.map((r, k) => `
+        <div class="dc-row"><span class="dc-rep"><span class="dot" style="background:${REP[k]}"></span>rep ${r.rep}</span>
+          <figure><img src="assets/p3/decomp/${st.s}_${st.id}_rep${r.rep}_stable.webp" alt="stable part"><figcaption>stable</figcaption></figure><b class="op">+</b>
+          <figure><img src="assets/p3/decomp/${st.s}_${st.id}_rep${r.rep}_residual.webp" alt="residual"><figcaption>residual</figcaption></figure><b class="op">=</b>
+          <figure><img src="assets/p2/within/${st.s}_${st.id}_rep${r.rep}.webp" alt=""><figcaption>trial · session ${r.session}</figcaption></figure></div>`).join("");
+      const svg = $("dc-cloud"); svg.innerHTML = "";
+      H.shared[st.s].forEach((p) => { const [x, y] = sc(p); el("circle", { cx: x, cy: y, r: 0.02, fill: "#9aa3b2", "fill-opacity": 0.45 }, svg); });
+      (P.reps[st.s][String(st.id)] || []).map(sc).forEach(([x, y], k) => el("circle", { cx: x, cy: y, r: 0.08, fill: REP[k], stroke: "#fff", "stroke-width": 0.015 }, svg));
+    }
+    draw();
+  })();
+})();

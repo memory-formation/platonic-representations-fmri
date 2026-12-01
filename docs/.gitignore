@@ -1,3 +1,4 @@
 # The project page needs its figures: re-include images ignored by the root .gitignore
 !*.png
 !*.jpg
+!*.pdf

@@ -182,6 +182,14 @@
     markAll();
   }
   update(true);
+
+  // hovering an explanation card highlights the matching part of the diagram
+  document.querySelectorAll(".hiw-explain [data-hl]").forEach((card) => {
+    const targets = card.dataset.hl.split(",").map((c) => document.querySelector(`#hiw .${c}`)).filter(Boolean);
+    const on = (v) => { targets.forEach((t) => t.classList.toggle("hl", v)); document.getElementById("hiw").classList.toggle("dim", v); };
+    card.addEventListener("mouseenter", () => on(true));
+    card.addEventListener("mouseleave", () => on(false));
+  });
   // preload the other flatmaps of the default pair
   D.examples.forEach((e) => ["S1", "S2"].forEach((s) => { new Image().src = `assets/hiw/flatmaps/${s}_${e.nsdId}.webp`; }));
 })();
