@@ -6,11 +6,15 @@ build-backend = "setuptools.build_meta"
 name = "fmri_mapping"
 version = "0.1.0"
 requires-python = ">=3.10"
-description = "This repository contains the tools used for analyse the fMRI pipeline"
+description = "Code for 'Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry' (NeurIPS 2026)"
 readme = "README.md"
 license = { file = "LICENSE" }
-authors = [{ name = "Anonymous", email = "Anonymous@example.com" }]
-maintainers = [{ name = "Anonymous", email = "Anonymous@example.com" }]
+authors = [
+    { name = "Pablo Marcos-Manchón" },
+    { name = "Rishi Jha" },
+    { name = "Lluís Fuentemilla" },
+]
+maintainers = [{ name = "Pablo Marcos-Manchón" }]
 dependencies = [
     "matplotlib>=3.8",
     "numpy",
@@ -31,6 +35,11 @@ dependencies = [
     "wandb",
     "sentence-transformers",
 ]
+
+[project.urls]
+Homepage = "https://memory-formation.github.io/platonic-representations-fmri/"
+Paper = "https://openreview.net/forum?id=udfnSh2EHl"
+Repository = "https://github.com/memory-formation/platonic-representations-fmri"
 
 [tool.setuptools.packages.find]
 where = ["src"]
