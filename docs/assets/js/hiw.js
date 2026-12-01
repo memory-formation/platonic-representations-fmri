@@ -186,7 +186,19 @@
   // hovering an explanation card highlights the matching part of the diagram
   document.querySelectorAll(".hiw-explain [data-hl]").forEach((card) => {
     const targets = card.dataset.hl.split(",").map((c) => document.querySelector(`#hiw .${c}`)).filter(Boolean);
-    const on = (v) => { targets.forEach((t) => t.classList.toggle("hl", v)); document.getElementById("hiw").classList.toggle("dim", v); };
+    // one box around all the targets (e.g. encoder + own spaces), drawn over the flow, labels included
+    const flow = document.querySelector("#hiw .hiw-flow");
+    let box = flow.querySelector(".hl-box");
+    if (!box) { box = document.createElement("div"); box.className = "hl-box"; flow.appendChild(box); }
+    const on = (v) => {
+      targets.forEach((t) => t.classList.toggle("hl", v));
+      document.getElementById("hiw").classList.toggle("dim", v);
+      if (!v) { box.style.opacity = 0; return; }
+      const f = flow.getBoundingClientRect(), rs = targets.map((t) => t.getBoundingClientRect());
+      const x0 = Math.min(...rs.map((r) => r.left)) - f.left - 8, x1 = Math.max(...rs.map((r) => r.right)) - f.left + 8;
+      const y0 = Math.min(...rs.map((r) => r.top)) - f.top - 6, y1 = Math.max(...rs.map((r) => r.bottom)) - f.top + 4;
+      Object.assign(box.style, { left: x0 + "px", top: y0 + "px", width: x1 - x0 + "px", height: y1 - y0 + "px", opacity: 1 });
+    };
     card.addEventListener("mouseenter", () => on(true));
     card.addEventListener("mouseleave", () => on(false));
   });

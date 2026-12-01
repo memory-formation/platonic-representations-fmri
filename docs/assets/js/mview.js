@@ -119,7 +119,7 @@
     host.innerHTML = `<div class="mw-head"><span class="mw-title">The 3 repeats of each test image (S1), stage by stage</span></div>
       <div class="mw-two"><svg id="stg-svg" viewBox="-1.08 -1.08 2.16 2.16"></svg>
       <div><p class="mw-note">Each colour is one image; its three dots are the three repeats, joined to their mean. Repeats that
-      scatter after PCA collapse onto one point after MCCA and refinement.</p><div id="stg-canon"></div></div></div>`;
+      scatter after PCA collapse onto one point after MCCA and refinement.</p></div></div>`;
     const head = host.querySelector(".mw-head");
     const ids = Object.keys(M.stages.pca);
     const fits = {}; ST.forEach(([k]) => (fits[k] = fit(Object.values(M.stages[k]).flat())));
@@ -154,7 +154,7 @@
       anim = requestAnimationFrame(step);
     });
     // canonical correlations per MCCA component
-    lines($("stg-canon"), { w: 300, h: 190, xs: M.canon.S1.map((_, i) => i + 1), xlabel: "MCCA component", ylabel: "repeat-to-repeat r",
+    lines($("stg-canon-host") || $("stg-canon"), { w: 460, h: 200, xs: M.canon.S1.map((_, i) => i + 1), xlabel: "MCCA component", ylabel: "repeat-to-repeat r",
       ymin: 0, ymax: 1, xticks: [1, 32, 64, 96, 128], yticks: [0, 0.5, 1],
       series: SUBJ.map((sb, i) => ({ ys: M.canon[sb], color: i ? "#9aa3b2" : C.blue, width: i ? 1 : 2, opacity: i ? 0.6 : 1 })) });
   })();
@@ -175,32 +175,45 @@
   (function anchors() {
     const host = $("fig-anchors");
     if (!host || !M.anchors) return;
-    host.innerHTML = "";
-    const A = M.anchors, k = A.perm.length, s = svgIn(host, 680, 300);
+    host.innerHTML = `<div class="mw-head"><span class="mw-title">Matching clusters across two brains (S1 → S2)</span>
+      <span class="hint-sm">hover a cluster to see its match</span></div>`;
+    const A = M.anchors, k = A.perm.length, s = svgIn(host, 760, 470);
     const hue = (i) => `hsl(${Math.round(i * 360 / k)}, 55%, 48%)`;
-    // centroid clouds (both in S2's PCA; S1's before any rotation is meaningless, so show S2 and the matched S1)
     const f = fit(A.c2.concat(A.c1));
-    function cloud(cx, cy, pts, colorOf, label) {
-      el("circle", { cx, cy, r: 92, fill: C.greenLight, stroke: C.green, "stroke-width": 1.4 }, s);
-      pts.forEach((p, i) => { const [x, y] = f(p); el("circle", { cx: cx + x * 80, cy: cy + y * 80, r: 6, fill: colorOf(i), stroke: "#fff", "stroke-width": 1.2 }, s); });
-      T(s, cx, cy + 114, label, { "font-size": 12.5, "font-weight": 600, fill: C.ink });
+    const P1 = A.c1.map((p) => { const [x, y] = f(p); return [190 + x * 115, 150 + y * 115]; });
+    const P2 = A.c2.map((p) => { const [x, y] = f(p); return [570 + x * 115, 150 + y * 115]; });
+    [[190, "subject S1"], [570, "subject S2"]].forEach(([cx, lab]) => {
+      el("circle", { cx, cy: 150, r: 130, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
+      T(s, cx, 300, `${lab}: 20 clusters`, { "font-size": 13, "font-weight": 600, fill: C.ink });
+    });
+    const links = el("g", {}, s);
+    const inv = Array(k); A.perm.forEach((j, i) => (inv[j] = i));
+    const dots1 = P1.map(([x, y], i) => el("circle", { cx: x, cy: y, r: 8, fill: hue(i), stroke: "#fff", "stroke-width": 1.5, style: "cursor:pointer" }, s));
+    const dots2 = P2.map(([x, y], j) => el("circle", { cx: x, cy: y, r: 8, fill: hue(inv[j]), stroke: "#fff", "stroke-width": 1.5, style: "cursor:pointer" }, s));
+    // kernels below: S1 and S2 reordered by the matching
+    const cs = 7, rows = [];
+    function kernel(x0, Mk, lab) {
+      const all = Mk.flat(), lo = Math.min(...all), hi = Math.max(...all);
+      Mk.forEach((row, i) => row.forEach((v, jj) => el("rect", { x: x0 + jj * cs, y: 330 + i * cs, width: cs + 0.1, height: cs + 0.1, fill: `rgba(31,59,115,${0.08 + 0.9 * (v - lo) / (hi - lo)})` }, s)));
+      for (let i = 0; i < k; i++) el("rect", { x: x0 - 6, y: 330 + i * cs, width: 4, height: cs, fill: hue(i) }, s);
+      rows.push(el("rect", { x: x0 - 1, y: 0, width: k * cs + 2, height: cs, fill: "none", stroke: C.maroon, "stroke-width": 1.6, visibility: "hidden" }, s));
+      T(s, x0 + k * cs / 2, 322, lab, { "font-size": 11, fill: C.muted });
     }
-    // colour S1 cluster i and its matched S2 cluster perm[i] the same
-    const colS2 = Array(k); A.perm.forEach((j, i) => (colS2[j] = hue(i)));
-    cloud(100, 140, A.c1, hue, "subject S1: 20 clusters");
-    cloud(580, 140, A.c2, (j) => colS2[j], "subject S2: 20 clusters");
-    // kernels: S1 and S2 reordered by the matching
-    function kernel(x0, M_, lab) {
-      const cs = 6.2, all = M_.flat(), lo = Math.min(...all), hi = Math.max(...all);
-      M_.forEach((row, i) => row.forEach((v, j) => el("rect", { x: x0 + j * cs, y: 60 + i * cs, width: cs + 0.1, height: cs + 0.1, fill: `rgba(31,59,115,${0.08 + 0.9 * (v - lo) / (hi - lo)})` }, s)));
-      for (let i = 0; i < k; i++) { el("rect", { x: x0 - 5, y: 60 + i * cs, width: 3.5, height: cs, fill: hue(i) }, s); }
-      T(s, x0 + k * cs / 2, 50, lab, { "font-size": 10.5, fill: C.muted });
+    kernel(200, A.k1, "S1: similarity between its clusters");
+    kernel(420, A.k2p, "S2, rows in matched order");
+    T(s, 380, 404, "≈", { "font-size": 26, fill: C.ink });
+    function show(i) {
+      links.innerHTML = "";
+      dots1.forEach((d, q) => d.setAttribute("r", q === i ? 11 : 8));
+      dots2.forEach((d, q) => d.setAttribute("r", i !== null && q === A.perm[i] ? 11 : 8));
+      rows.forEach((r) => r.setAttribute("visibility", i === null ? "hidden" : "visible"));
+      if (i === null) return;
+      const [x1, y1] = P1[i], [x2, y2] = P2[A.perm[i]];
+      el("path", { d: `M${x1},${y1} C${x1 + 120},${y1 - 60} ${x2 - 120},${y2 - 60} ${x2},${y2}`, fill: "none", stroke: hue(i), "stroke-width": 2.4 }, links);
+      rows.forEach((r) => r.setAttribute("y", 330 + i * cs));
     }
-    kernel(222, A.k1, "S1 centroid similarities");
-    kernel(342, A.k2p, "S2, reordered by the matching");
-    T(s, 340, 205, "≈", { "font-size": 24, fill: C.ink });
-    T(s, 340, 232, "the matching π pairs clusters that relate to the", { "font-size": 11.5 });
-    T(s, 340, 247, "others in the same way (same colour = matched)", { "font-size": 11.5 });
+    dots1.forEach((d, i) => { d.addEventListener("mouseenter", () => show(i)); d.addEventListener("mouseleave", () => show(null)); });
+    dots2.forEach((d, j) => { d.addEventListener("mouseenter", () => show(inv[j])); d.addEventListener("mouseleave", () => show(null)); });
   })();
 
   // ------------------------------------------------------------------ B2 ICP iterations (S1 -> S2)
@@ -211,9 +224,9 @@
     host.innerHTML = `<div class="mw-head"><span class="mw-title">S1 rotated onto S2, iteration by iteration</span>
       <label class="mw-slider">iteration <b id="icp-it">0</b><input type="range" id="icp-r" min="-1" max="${n - 1}" value="-1"></label>
       <button class="btn small ghost" id="icp-play">▶ Play</button></div>
-      <div class="mw-two"><svg id="icp-svg" viewBox="-1.08 -1.08 2.16 2.16"></svg><div><div id="icp-curve"></div>
+      <svg id="icp-svg" class="icp-big" viewBox="-1.08 -1.08 2.16 2.16"></svg>
       <p class="mw-note"><span class="sw" style="background:#9aa3b2"></span>S2 (target) <span class="sw" style="background:${C.blue}"></span>S1 (source);
-      lines join each image's two points. The first frame is S1 before any rotation.</p></div></div>`;
+      lines join each image's two points. The first frame is S1 before any rotation.</p>`;
     const svg = $("icp-svg"), X = (p) => [p[0] * 0.95, -p[1] * 0.95];
     el("circle", { cx: 0, cy: 0, r: 1.05, fill: C.greenLight, "fill-opacity": 0.5, stroke: C.green, "stroke-width": 0.01 }, svg);
     const sub = I.target.map((_, i) => i).filter((i) => i % 3 === 0);
@@ -231,7 +244,7 @@
       });
     }
     const C2 = M.icpCurve;
-    const ch = lines($("icp-curve"), { w: 320, h: 200, xs: C2.iter.map((v) => Math.max(v, 1)), xlog: true, xlabel: "iteration (log)", ylabel: "objective (mean cosine)",
+    const ch = lines($("icp-curve-host") || $("icp-curve"), { w: 460, h: 210, xs: C2.iter.map((v) => Math.max(v, 1)), xlog: true, xlabel: "iteration (log)", ylabel: "objective (mean cosine)",
       ymin: Math.floor(Math.min(...C2.obj) * 20) / 20, ymax: Math.ceil(Math.max(...C2.obj) * 20) / 20, xticks: [1, 10, 100, 1000], yticks: [],
       series: [{ ys: C2.obj, color: C.blueDark, width: 2 }] });
     const dot = el("circle", { r: 4.5, fill: C.maroon }, ch.s);

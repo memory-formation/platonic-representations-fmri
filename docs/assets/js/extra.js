@@ -208,20 +208,22 @@
     arrow(s, "M100,100 C120,60 130,50 150,50");
     box(156, 22, 120, 56, "#f3f4f6", "#7d8796");
     for (let L = 0; L < 5; L++) for (let n = 0; n < 4; n++) el("circle", { cx: 172 + L * 22, cy: 32 + n * 12, r: 3.2, fill: "#fff", stroke: "#7d8796", "stroke-width": 1 }, s);
-    text(s, 216, 94, "AI model (DINOv2, CLIP, ...)", { "font-size": 11, fill: C.muted });
+    text(s, 216, 94, "AI model", { "font-size": 11, fill: C.muted });
+    text(s, 216, 107, "(DINOv2, CLIP, ...)", { "font-size": 10, fill: C.muted });
     arrow(s, "M282,50 L318,50");
     box(324, 30, 74, 40, "#fff", "#7d8796");
     text(s, 361, 55, "features", { "font-size": 11.5, fill: C.ink });
     arrow(s, "M404,50 L440,50");
     box(446, 20, 150, 60, "#eef2f9", C.blueDark);
-    text(s, 521, 44, "ridge W", { "font-size": 12.5, fill: C.blueDark, "font-weight": 600 });
-    text(s, 521, 62, "or rotation Q (semi-orthogonal)", { "font-size": 10.5, fill: C.blueDark });
+    text(s, 521, 44, "linear map", { "font-size": 12.5, fill: C.blueDark, "font-weight": 600 });
+    text(s, 521, 62, "ridge or rotation", { "font-size": 11, fill: C.blueDark });
     arrow(s, "M602,50 C650,50 660,96 700,104");
     text(s, 640, 40, "predicted", { "font-size": 11, fill: C.muted });
     // brain lane
     arrow(s, "M100,130 C120,175 130,180 150,180");
-    el("image", { href: "assets/img/brain.png", x: 160, y: 152, width: 84, height: 59 }, s);
-    arrow(s, "M252,180 L300,180");
+    el("image", { href: "assets/hiw/flatmaps/S1_7944.webp", x: 150, y: 152, width: 110, height: 50, preserveAspectRatio: "xMidYMid meet" }, s);
+    text(s, 205, 216, "measured brain response", { "font-size": 10, fill: C.muted });
+    arrow(s, "M264,180 L300,180");
     el("polygon", { points: "306,162 340,152 340,208 306,198", fill: C.blueLight, stroke: C.blue, "stroke-width": 1.4, "stroke-linejoin": "round" }, s);
     math(s, 324, 185, [["f", "it"], ["s", "sub"]], { "font-size": 15 });
     arrow(s, "M346,180 C520,180 640,150 700,128");
@@ -233,5 +235,52 @@
     el("line", { x1: 748, y1: 106, x2: 768, y2: 124, stroke: C.ink, "stroke-dasharray": "3 2" }, s);
     text(s, 760, 196, "subject's space", { "font-size": 11.5, fill: C.ink });
     text(s, 760, 212, "retrieval among 515", { "font-size": 11, fill: C.muted });
+  })();
+
+  // ------------------------------------------------------------------ exploring: from the aligned space to cortical modes
+  (function dims() {
+    const s = svg("fig-dims", 900, 260);
+    if (!s) return;
+    const im = (href, x, y, w, h, o) => el("image", Object.assign({ href, x, y, width: w, height: h, preserveAspectRatio: "xMidYMid meet" }, o || {}), s);
+    // stacked images
+    ["img_11333", "img_7944", "img_37224"].forEach((f, k) => {
+      const x = 18 + (2 - k) * 7, y = 70 + (2 - k) * 7;
+      im(`assets/hiw/${f}.jpg`, x, y, 70, 70);
+      el("rect", { x, y, width: 70, height: 70, fill: "none", stroke: "#555", "stroke-width": 0.8 }, s);
+    });
+    text(s, 60, 172, "images", { "font-size": 11.5 });
+    arrow(s, "M108,108 L138,108");
+    // stacked cortical maps
+    ["S1_11333_rep1", "S1_7944_rep1", "S1_37224_rep1"].forEach((f, k) => {
+      const x = 144 + (2 - k) * 8, y = 76 + (2 - k) * 9;
+      el("rect", { x, y, width: 124, height: 58, rx: 4, fill: "#fff", stroke: "#c9ced8" }, s);
+      im(`assets/p2/within/${f}.webp`, x + 2, y + 2, 120, 54);
+    });
+    text(s, 216, 172, "responses (any subject)", { "font-size": 11.5 });
+    arrow(s, "M290,108 L318,108");
+    el("polygon", { points: "324,86 358,76 358,140 324,130", fill: C.blueLight, stroke: C.blue, "stroke-width": 1.4, "stroke-linejoin": "round" }, s);
+    math(s, 341, 113, [["f", "it"], ["s", "sub"]], { "font-size": 15 });
+    arrow(s, "M364,108 L396,108");
+    // aligned space with a basis and a global rotation
+    const cx = 460, cy = 108;
+    el("circle", { cx, cy, r: 56, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
+    const ax = [[-20, "#5b8f3a"], [55, "#c08a1e"], [130, "#3d6ab3"]];
+    ax.forEach(([a, col]) => {
+      const r = a * Math.PI / 180;
+      el("line", { x1: cx, y1: cy, x2: cx + 46 * Math.cos(r), y2: cy - 46 * Math.sin(r), stroke: col, "stroke-width": 2.4, "stroke-linecap": "round" }, s);
+    });
+    el("path", { d: `M${cx + 34},${cy + 40} A52,52 0 0 0 ${cx + 52},${cy + 4}`, fill: "none", stroke: C.ink, "stroke-width": 1.3, "marker-end": s.head }, s);
+    text(s, cx, 186, "aligned space 𝒵 + a basis", { "font-size": 11.5 });
+    text(s, cx, 200, "(global rotation: PCA, varimax, hybrid)", { "font-size": 10.5, fill: C.muted });
+    // back-projection of each axis to a cortical mode
+    const outs = [[1, "#c08a1e", "food"], [10, "#5b8f3a", "close-up faces"], [13, "#3d6ab3", "landscapes"]];
+    outs.forEach(([k, col, lab], i) => {
+      const y = 18 + i * 80;
+      el("path", { d: `M${cx + 58},${cy} C600,${cy} 600,${y + 30} 650,${y + 30}`, fill: "none", stroke: col, "stroke-width": 1.6, "marker-end": s.head }, s);
+      im(`assets/p2/axes/axis${k}_group.webp`, 660, y, 150, 62);
+      el("rect", { x: 658, y: y - 2, width: 154, height: 66, rx: 4, fill: "none", stroke: col, "stroke-width": 1.4 }, s);
+      text(s, 822, y + 34, lab, { "text-anchor": "start", "font-size": 11.5, fill: C.ink });
+    });
+    text(s, 600, 255, "back-projection of each axis (Haufe): its cortical mode", { "font-size": 11, fill: C.muted });
   })();
 })();

@@ -48,6 +48,9 @@
     const host = $("axes-widget");
     if (!host) return;
     host.innerHTML = `
+      <div class="axes-basis"><span class="hint-sm">Global basis</span>
+        <div class="toggle small" id="axes-basis"><button data-v="pca">PCA</button><button data-v="varimax" class="on">Varimax</button><button data-v="hybrid">Hybrid</button><button data-v="ordered">Most consistent</button></div>
+        <span class="hint-sm" id="axes-basis-note"></span></div>
       <div class="axes-chips" id="axes-chips"></div>
       <div class="axes-main">
         <div class="axes-maps">
@@ -61,22 +64,43 @@
           <p class="axes-parcels" id="axes-parcels"></p>
         </div>
       </div>`;
-    const order = P.axes.filter((a) => a.label !== "mixed").concat(P.axes.filter((a) => a.label === "mixed"));
-    chips($("axes-chips"), order.map((a) => [a.axis, a.label === "mixed" ? `axis ${a.axis + 1} (mixed)` : a.label]), show, 1);
+    // global bases: varimax from batch 2, the others from batch 4 (same space, same template)
+    const BASES = { varimax: { axes: P.axes, dir: "assets/p2/axes" } };
+    if (window.P4) ["pca", "hybrid", "ordered"].forEach((b) => { if (P4[b]) BASES[b] = { axes: P4[b], dir: `assets/p4/axes_${b}` }; });
+    const NOTE = {
+      pca: "axes ordered by variance: broad contrasts, often two categories at once",
+      varimax: "each image loads on few axes: sparse, category-like axes",
+      hybrid: "varimax + the same cortical map in every subject (nearly the same axes as varimax)",
+      ordered: "axes ordered by how similar their cortical map is across subjects",
+    };
+    $("axes-basis").querySelectorAll("button").forEach((b) => { if (!BASES[b.dataset.v]) b.disabled = true; });
+    let basis = "varimax", cur = 1;
+    const axList = () => BASES[basis].axes;
+    function setBasis(b) {
+      basis = b;
+      $("axes-basis").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === b));
+      $("axes-basis-note").textContent = NOTE[b];
+      cur = b === "varimax" ? 1 : 0;
+      chips($("axes-chips"), axList().map((a) => [a.axis, `<b>${a.axis + 1}</b> · ${a.label}`]), show, cur);
+      host.querySelector(".axes-cbar").src = `${BASES[b].dir}/colorbar.png`;
+      show(cur);
+    }
+    $("axes-basis").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) setBasis(b.dataset.v); });
     const subj = $("axes-subjects");
     for (let s = 1; s <= 8; s++) subj.insertAdjacentHTML("beforeend", `<figure><img id="axes-S${s}" alt="S${s}"><figcaption>S${s}</figcaption></figure>`);
     function strip(hostId, ids) {
       $(hostId).innerHTML = ids.slice(0, 8).map((id) => `<img src="${thumb(id)}" alt="" data-id="${id}">`).join("");
     }
     function show(k) {
-      const a = P.axes.find((x) => x.axis === k);
-      $("axes-group").src = `assets/p2/axes/axis${k}_group.webp`;
-      for (let s = 1; s <= 8; s++) $(`axes-S${s}`).src = `assets/p2/axes/axis${k}_S${s}.webp`;
+      cur = k;
+      const a = axList().find((x) => x.axis === k), dir = BASES[basis].dir;
+      $("axes-group").src = `${dir}/axis${k}_group.webp`;
+      for (let s = 1; s <= 8; s++) $(`axes-S${s}`).src = `${dir}/axis${k}_S${s}.webp`;
       strip("axes-top", a.top); strip("axes-bottom", a.bottom);
       const nice = a.parcels.map((p) => p.replace(/^([LR])_/, "$1 ")).join(", ");
       $("axes-parcels").innerHTML = `<strong>Strongest regions</strong> (HCP-MMP1): ${nice}`;
     }
-    show(1);
+    setBasis(BASES.ordered ? "ordered" : "varimax");
   })();
 
   // ------------------------------------------------------------------ 2. within-subject repeats

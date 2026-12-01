@@ -3,24 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Platonic Representations in the Human Brain</title>
-  <meta name="description" content="Embeddings learned from each brain alone can be translated across people with one orthogonal rotation per subject, without any paired cross-subject data.">
+  <title>Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry · NeurIPS 2026</title>
+  <meta name="description" content="Embeddings learned from each human brain alone can be translated across people with one orthogonal rotation per subject, without paired data. NeurIPS 2026.">
+  <meta name="author" content="Pablo Marcos-Manchón, Rishi Jha, Lluís Fuentemilla">
+  <meta name="keywords" content="Platonic Representation Hypothesis, fMRI, Natural Scenes Dataset, representational alignment, hyperalignment, shared latent space, unsupervised translation, vec2vec, NeurIPS 2026">
+  <meta name="theme-color" content="#1f3b73">
+  <link rel="canonical" href="https://memory-formation.github.io/platonic-representations-fmri/">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Platonic Representations in the Human Brain">
+  <meta property="og:url" content="https://memory-formation.github.io/platonic-representations-fmri/">
   <meta property="og:title" content="Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry">
-  <meta property="og:description" content="Embeddings learned from each brain alone can be translated across people with one orthogonal rotation per subject, without any paired cross-subject data.">
-  <meta property="og:image" content="assets/img/concept.png">
+  <meta property="og:description" content="Embeddings learned from each human brain alone can be translated across people with one orthogonal rotation per subject, without paired data. NeurIPS 2026.">
+  <meta property="og:image" content="https://memory-formation.github.io/platonic-representations-fmri/assets/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Title of the paper and a diagram of AI models and human brains aligned in one shared space">
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry">
+  <meta name="twitter:description" content="Embeddings learned from each human brain alone can be translated across people with one orthogonal rotation per subject, without paired data. NeurIPS 2026.">
+  <meta name="twitter:image" content="https://memory-formation.github.io/platonic-representations-fmri/assets/img/og-card.png">
+  <meta name="twitter:image:alt" content="Title of the paper and a diagram of AI models and human brains aligned in one shared space">
+  <!-- Google Scholar -->
+  <meta name="citation_title" content="Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry">
+  <meta name="citation_author" content="Marcos-Manchón, Pablo">
+  <meta name="citation_author" content="Jha, Rishi">
+  <meta name="citation_author" content="Fuentemilla, Lluís">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Advances in Neural Information Processing Systems (NeurIPS)">
+  <meta name="citation_pdf_url" content="https://openreview.net/pdf?id=udfnSh2EHl">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry",
+    "author": [{"@type": "Person", "name": "Pablo Marcos-Manchón"}, {"@type": "Person", "name": "Rishi Jha"}, {"@type": "Person", "name": "Lluís Fuentemilla"}],
+    "datePublished": "2026", "isPartOf": {"@type": "Event", "name": "NeurIPS 2026"}, "url": "https://memory-formation.github.io/platonic-representations-fmri/",
+    "image": "https://memory-formation.github.io/platonic-representations-fmri/assets/img/og-card.png", "description": "Embeddings learned from each human brain alone can be translated across people with one orthogonal rotation per subject, without paired data. NeurIPS 2026.",
+    "sameAs": ["https://openreview.net/forum?id=udfnSh2EHl", "https://arxiv.org/abs/2605.20496", "https://github.com/memory-formation/platonic-representations-fmri"]}
+  </script>
   <link rel="icon" href="assets/img/platonic.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/style.css?v=12">
+  <link rel="stylesheet" href="assets/css/style.css?v=20">
 </head>
 <body>
 
 <!-- ============================================================ header -->
 <header class="hero">
   <div class="container narrow">
-    <a class="venue" href="https://neurips.cc/virtual/2026/loc/sydney/poster/148860" target="_blank" rel="noopener">NeurIPS 2026</a><br>
+    <span class="venue">NeurIPS 2026</span><br>
     <h1>Platonic Representations in the Human Brain:<br>Unsupervised Recovery of Universal Geometry</h1>
     <p class="authors">
       <a href="https://github.com/pablomm" target="_blank" rel="noopener">Pablo Marcos-Manchón</a><sup>1,2</sup>
@@ -34,9 +66,9 @@
       <span><sup>4</sup><a href="https://idibell.cat/en/" target="_blank" rel="noopener">Bellvitge Institute for Biomedical Research</a></span>
     </p>
     <nav class="links">
-      <a class="btn" href="https://arxiv.org/pdf/2605.20496" target="_blank" rel="noopener" id="link-paper"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Paper</a>
+      <a class="btn" href="https://openreview.net/pdf?id=udfnSh2EHl" target="_blank" rel="noopener" id="link-paper"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Paper</a>
       <a class="btn" href="https://github.com/memory-formation/platonic-representations-fmri" target="_blank" rel="noopener" id="link-code"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" fill="currentColor"/></svg>Code</a>
-      <a class="btn" href="https://openreview.net/forum?id=udfnSh2EHl" target="_blank" rel="noopener" id="link-openreview"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>OpenReview</a>
+      <a class="btn" href="https://neurips.cc/virtual/2026/loc/sydney/poster/148860" target="_blank" rel="noopener" id="link-neurips"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 15V9l5 6V9m3 0h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>NeurIPS</a>
       <a class="btn" href="assets/poster.pdf" download="Marcos-Manchon_NeurIPS2026_poster.pdf" id="link-poster"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Poster (PDF)</a>
       <a class="btn ghost" href="#bibtex">BibTeX</a>
     </nav>
@@ -63,9 +95,9 @@
 
 <!-- ============================================================ how it works -->
 <section class="container" id="tldr">
-  <h2>How it works</h2>
   <p class="tldr"><strong>TL;DR</strong> Embeddings learned from each brain alone can be translated across people with
     <em>one orthogonal rotation per subject</em>, without any paired cross-subject data.</p>
+  <h2>How it works</h2>
 
   <div class="card hiw" id="hiw">
     <div class="hiw-top">
@@ -322,21 +354,25 @@
       </div>
     </div>
 
-    <div class="stage-row" id="enc-mcca">
-      <div class="stage-fig"><div id="fig-mcca" class="diagram"></div>
-        <div id="fig-stages" class="mw"></div></div>
-      <div class="stage-text">
-        <h4>3 · Shared components across repeats (MCCA)</h4>
-        <p>Multi-view CCA finds, for each repeat \(i\), a projection \(U_i\) such that the projected repeats correlate as much
-          as possible: only what is common to all repeats survives.</p>
-        $$\max_{\{U_i\}}\;\sum_{i&lt;j}\rho\big(Y_iU_i,\;Y_jU_j\big)$$
-        <p>The view-specific projections are averaged into one target, then distilled into a single linear map with ridge
-          regression, so any new response can be embedded:</p>
-        $$\bar Z_{\text{lin}}=\frac1r\sum_{i=1}^r YU_i,\qquad W^*=\arg\min_W\|YW-\bar Z_{\text{lin}}\|_F^2+\lambda\|W\|_F^2$$
+    <div class="stage-block" id="enc-mcca">
+      <h4>3 · Shared components across repeats (MCCA)</h4>
+      <div class="mcca-diagram"><div id="fig-mcca" class="diagram"></div></div>
+      <div class="mcca-row">
+        <div class="stage-text">
+          <p>Multi-view CCA finds, for each repeat \(i\), a projection \(U_i\) such that the projected repeats correlate as
+            much as possible: only what is common to all repeats survives.</p>
+          $$\max_{\{U_i\}}\;\sum_{i&lt;j}\rho\big(Y_iU_i,\;Y_jU_j\big)$$
+          <p>The projections are averaged into one target and distilled into one linear map (ridge):</p>
+          $$\bar Z_{\text{lin}}=\frac1r\sum_{i=1}^r YU_i$$
+          $$W^*=\arg\min_W\|YW-\bar Z_{\text{lin}}\|_F^2+\lambda\|W\|_F^2$$
+          <div class="mw-head"><span class="mw-title">How strongly each MCCA component repeats</span></div>
+          <div id="stg-canon-host" class="mw"></div>
+        </div>
+        <div class="mcca-right"><div id="fig-stages" class="mw"></div></div>
       </div>
     </div>
 
-    <div class="stage-row" id="enc-refine">
+    <div class="stage-row text-left" id="enc-refine">
       <div class="stage-fig"><div id="fig-infonce" class="diagram"></div><div id="fig-refine" class="mw"></div></div>
       <div class="stage-text">
         <h4>4 · Nonlinear refinement (InfoNCE)</h4>
@@ -366,7 +402,7 @@
       rows. We look for an orthogonal map \(R_{s\to t}\in\mathcal O(d)\) with \(Z^{(s)}R_{s\to t}\approx Z^{(t)}\), using
       mini-vec2vec <span class="cite">[5]</span>. Repeats are first averaged, giving one embedding per image.</p>
 
-    <div class="stage-row" id="pair-anchors">
+    <div class="stage-row stack" id="pair-anchors">
       <div class="stage-fig"><div id="fig-anchors" class="diagram"></div></div>
       <div class="stage-text">
         <h4>1 · Anchors from geometry</h4>
@@ -379,7 +415,7 @@
       </div>
     </div>
 
-    <div class="stage-row" id="pair-icp">
+    <div class="stage-row text-left icp-row" id="pair-icp">
       <div class="stage-fig"><div id="fig-icp" class="mw"></div></div>
       <div class="stage-text">
         <h4>2 · Iterative refinement</h4>
@@ -387,10 +423,12 @@
           Procrustes \(\hat R^{(k)}\), and take a damped step back onto the rotations:</p>
         $$R^{(k+1)}=\mathrm{Proj}_{\mathcal O(d)}\big((1-\beta)R^{(k)}+\beta\hat R^{(k)}\big)$$
         <p>\(\mathrm{Proj}_{\mathcal O(d)}(M)=UV^\top\) for \(M=U\Sigma V^\top\): the closest orthogonal matrix.</p>
+        <div class="mw-head"><span class="mw-title">Objective across iterations</span></div>
+        <div id="icp-curve-host" class="mw"></div>
       </div>
     </div>
 
-    <div class="stage-row" id="pair-cycle">
+    <div class="stage-row cycle-row" id="pair-cycle">
       <div class="stage-fig"><div id="fig-cycle" class="diagram"></div><div id="fig-candidates" class="mw"></div></div>
       <div class="stage-text">
         <h4>3 · Choosing among seeds by cycle consistency</h4>
@@ -452,12 +490,15 @@
 
   <div class="explore-text">
     <h4>Shared dimensions, shared cortex</h4>
-    <p>After alignment, each direction of 𝒵 means the same thing in every subject. To read a direction, we look at its
-      cortical pattern (Haufe projection, \(A=\operatorname{cov}(X,Z)\,\operatorname{cov}(Z)^{-1}\)) and at the images
-      that score highest and lowest on it. Below, 16 interpretable directions of the shared space (a varimax rotation of
-      𝒵): pick one and compare its map across the eight subjects. No labels were used to find them; the names come from
-      their top images.</p>
+    <p>After alignment, each direction of 𝒵 means the same thing in every subject. But any rotation of 𝒵 is an equally
+      valid set of axes, so we choose one with a criterion: <strong>PCA</strong> orders axes by variance,
+      <strong>varimax</strong> makes each image load on few axes (sparse, category-like axes), a <strong>hybrid</strong>
+      adds to varimax that each axis has the same cortical map in every subject, and the <strong>most consistent</strong>
+      basis orders axes by how similar their cortical maps are across subjects. To read an axis \(k\), we back-project
+      it to the cortex of each subject (its Haufe pattern, \(a_k=\operatorname{cov}(X,z_k)/\operatorname{var}(z_k)\))
+      and look at the images that score highest and lowest on it. No labels are used; the names come from the top images.</p>
   </div>
+  <div id="fig-dims" class="diagram wide-diagram"></div>
   <div class="card axes-card" id="axes-widget"></div>
 </section>
 
@@ -502,6 +543,7 @@
     points.</p>
   <div id="within-widget" class="card wi-card wide-card"></div>
   <div class="card chart-card">
+    <h4 class="chart-title">Within-subject retrieval, per subject</h4>
     <div class="toggle" data-target="within" data-key="metric">
       <button data-value="R1" class="on">R@1 ↑</button><button data-value="MR">Mean Rank ↓</button><button data-value="RSA">RSA ↑</button>
     </div>
@@ -539,6 +581,8 @@
     </div>
   </div>
   <h4 class="mini-title">Qualitative retrieval</h4>
+  <p class="mini-lead">Real cross-subject examples: a query seen by one subject and the top candidates retrieved from another.
+    Failures are rarely random: the top candidates usually share the query's content or layout (another train, another tower).</p>
   <div class="card explorer">
     <div class="explorer-tabs" id="ex-tabs"></div>
     <div class="explorer-row" id="ex-row"></div>
@@ -546,9 +590,11 @@
   </div>
 
   <!-- comparison -->
-  <h3 class="sub">How does it compare?</h3>
-  <p>Cross-subject retrieval averaged over the 56 subject pairs. Without any paired data, our unsupervised alignment beats
-    shared spaces defined by AI models and comes close to supervised alignment that uses paired images.</p>
+  <h3 class="sub">Baselines · How does it compare?</h3>
+  <p>The same cross-subject retrieval (Task 2, averaged over the 56 subject pairs), now for other ways of building a common
+    space: no alignment at all, matching the two clouds directly (optimal transport), mapping every subject to the features of
+    an AI model, and supervised alignment that is allowed to use images seen by both subjects. Our method uses none of these
+    shared resources and still beats the AI-model spaces, coming close to the supervised methods.</p>
   <div class="card chart-card">
     <div class="toggle" data-target="compare" data-key="metric">
       <button data-value="R1" class="on">R@1 ↑</button><button data-value="MR">Mean Rank ↓ (log)</button>
@@ -557,7 +603,7 @@
   </div>
 
   <!-- model-brain alignment -->
-  <h3 class="sub">Brains vs. AI models</h3>
+  <h3 class="sub">Task 3 · Brains vs. AI models</h3>
   <p>Can an AI model's embedding of an image predict a brain's embedding of it? We map each model's final-layer features into
     each subject's space and run the same retrieval.</p>
   <div id="fig-model-brain" class="diagram wide-diagram"></div>
@@ -573,7 +619,7 @@
   </div>
 
   <!-- reconstruction -->
-  <h3 class="sub">Brain-to-brain reconstruction</h3>
+  <h3 class="sub">Task 4 · Brain-to-brain reconstruction</h3>
   <p>Transfer activity across brains: subject s's embeddings, mapped into the shared space, reconstruct subject t's brain
     activity with t's own decoder, without retraining.</p>
   <div id="recon-widget" class="card rc-card"></div>
@@ -593,11 +639,20 @@
 <section class="container narrow" id="conclusions">
   <h2>Conclusions</h2>
   <ul class="bullets">
-    <li><strong>The stable, repeat-consistent part of brain activity</strong> gives embeddings that are highly similar across subjects.</li>
-    <li><strong>One rotation per subject</strong> aligns independently learned spaces into a common space.</li>
-    <li><strong>Aligning all subjects jointly</strong> works better than aligning them pair by pair.</li>
-    <li><strong>Fully unsupervised, from brain activity alone</strong>: no paired images or model features.</li>
+    <li>A <strong>self-supervised encoder</strong> learns subject-specific fMRI embeddings from repeated presentations of the
+      same images, using each subject's own data only.</li>
+    <li>Independently learned embeddings can be <strong>translated across subjects with unsupervised orthogonal
+      rotations</strong>, without paired cross-subject samples or intermediate model representations.</li>
+    <li><strong>Synchronizing the pairwise rotations</strong> into a single shared latent space further improves retrieval:
+      the pairwise translations are mutually compatible with a common coordinate system.</li>
+    <li>The shared space <strong>transfers across people</strong>: a decoder trained on one subject predicts another subject's
+      voxel responses from aligned embeddings without refitting, keeping about 81% of the within-subject accuracy.</li>
+    <li><strong>AI models predict brain embeddings</strong> under flexible linear maps, but are less geometrically aligned
+      with brains than brains are with each other.</li>
   </ul>
+  <p class="limits"><strong>Limitations.</strong> One encoder architecture and objective; high-quality 7T fMRI with repeated
+    presentations; natural images only. Whether the alignment holds for lower-SNR modalities, smaller datasets or
+    higher-level tasks remains open.</p>
 </section>
 
 <!-- ============================================================ bibtex -->
@@ -634,24 +689,25 @@
 
 <footer>
   <div class="container narrow">
-    <p>Funded by MICIU/AEI, project PID2022-140426NB-I00, co-funded by ERDF, and the CERCA Programme, Generalitat de Catalunya.</p>
-    <p>Stimuli: Natural Scenes Dataset (Allen et al., 2022), images from MS-COCO.</p>
+    <p>Funded by MICIU/AEI, projects PID2022-140426NB-I00 and PID2025-170225NB-I00,<br>
+      co-funded by ERDF, and the CERCA Programme, Generalitat de Catalunya.</p>
   </div>
 </footer>
 
 <div id="tooltip" class="tooltip" role="tooltip"></div>
-<script src="assets/js/data.js?v=12"></script>
-<script src="assets/hiw/hiw.js?v=12"></script>
-<script src="assets/js/main.js?v=12"></script>
-<script src="assets/js/hiw.js?v=12"></script>
-<script src="assets/js/method.js?v=12"></script>
-<script src="assets/js/extra.js?v=12"></script>
-<script src="assets/p2/p2.js?v=12"></script>
-<script src="assets/p3/p3.js?v=12"></script>
-<script src="assets/js/p2view.js?v=12"></script>
-<script src="assets/method/method_data.js?v=12"></script>
-<script src="assets/js/mview.js?v=12"></script>
-<script src="assets/js/toc.js?v=12"></script>
+<script src="assets/js/data.js?v=20"></script>
+<script src="assets/hiw/hiw.js?v=20"></script>
+<script src="assets/js/main.js?v=20"></script>
+<script src="assets/js/hiw.js?v=20"></script>
+<script src="assets/js/method.js?v=20"></script>
+<script src="assets/js/extra.js?v=20"></script>
+<script src="assets/p2/p2.js?v=20"></script>
+<script src="assets/p3/p3.js?v=20"></script>
+<script src="assets/p4/p4.js?v=20"></script>
+<script src="assets/js/p2view.js?v=20"></script>
+<script src="assets/method/method_data.js?v=20"></script>
+<script src="assets/js/mview.js?v=20"></script>
+<script src="assets/js/toc.js?v=20"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
