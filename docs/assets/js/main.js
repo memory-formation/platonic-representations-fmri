@@ -51,7 +51,7 @@
   // toggles: <div class="toggle" data-target=".." data-key=".."> with buttons
   const state = { within: { metric: "R1" }, cross: { space: "shared", metric: "R1" }, compare: { metric: "R1" } };
   const renderers = {};
-  document.querySelectorAll(".toggle").forEach((tg) => {
+  document.querySelectorAll(".toggle[data-target]").forEach((tg) => {
     tg.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
@@ -67,8 +67,16 @@
     const ctx = cv.getContext("2d");
     const slider = document.getElementById("demo-angle");
     const r1El = document.getElementById("demo-r1");
-    const CAT = ["#3d6ab3", "#5b8f3a", "#c08a1e", "#7b5ea7"];
-    let S = [], T = [], cat = [], theta = 0, target = 0, anim = null, seed = 7;
+    // four image categories, each with real NSD test images (thumbnails of the How-it-works widget)
+    const CATS = [
+      { name: "animals", col: "#5b8f3a", imgs: [3809, 7007, 7944, 9147, 11725, 14594, 14898, 15506, 15819, 20738, 21253, 3489, 19074, 12308] },
+      { name: "food", col: "#c08a1e", imgs: [3157, 3164, 6521, 8509, 10064, 16252, 16917, 19181, 20633, 8394] },
+      { name: "vehicles", col: "#3d6ab3", imgs: [3434, 4249, 4835, 5204, 6199, 7859, 9917, 10105, 14610, 16344, 19199, 20442] },
+      { name: "sports", col: "#7b5ea7", imgs: [3049, 4892, 8006, 8109, 10006, 10471, 11521, 12796, 21279] },
+    ];
+    const CAT = CATS.map((c) => c.col);
+    const thumb = (id) => `assets/hiw/thumbs/${id}.jpg`;
+    let S = [], T = [], cat = [], img = [], theta = 0, target = 0, anim = null, seed = 7, hov = -1;
 
     function rng() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     function gauss() { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -78,12 +86,12 @@
       // four categories at uneven angles and sizes, so only one rotation fits
       const centres = [[0.52, 0.10], [-0.28, 0.46], [-0.40, -0.30], [0.12, -0.52]];
       const spread = [[0.19, 0.09], [0.11, 0.16], [0.15, 0.12], [0.23, 0.08]];
-      const G = []; cat = [];
+      const G = []; cat = []; img = [];
       centres.forEach((c, k) => {
         const n = [14, 10, 12, 9][k], tilt = rng() * Math.PI;
         for (let i = 0; i < n; i++) {
           const q = rot([gauss() * spread[k][0], gauss() * spread[k][1]], tilt);
-          G.push([c[0] + q[0], c[1] + q[1]]); cat.push(k);
+          G.push([c[0] + q[0], c[1] + q[1]]); cat.push(k); img.push(CATS[k].imgs[i]);
         }
       });
       const phi = (70 + rng() * 220) * Math.PI / 180;
@@ -146,6 +154,14 @@
         ctx.beginPath(); ctx.arc(X(p), Y(p), 4.4 * dpr, 0, 2 * Math.PI);
         ctx.fillStyle = CAT[cat[i]]; ctx.fill(); ctx.lineWidth = 1 * dpr; ctx.strokeStyle = "#fff"; ctx.stroke();
       });
+      // hovered image: ring on its circle and its square
+      if (hov >= 0) {
+        ctx.lineWidth = 2.2 * dpr; ctx.strokeStyle = C.ink;
+        ctx.beginPath(); ctx.arc(X(S[hov]), Y(S[hov]), 8 * dpr, 0, 2 * Math.PI); ctx.stroke();
+        ctx.strokeRect(X(Tr[hov]) - 8.5 * dpr, Y(Tr[hov]) - 8.5 * dpr, 17 * dpr, 17 * dpr);
+        ctx.lineWidth = 1.4 * dpr; ctx.setLineDash([4 * dpr, 3 * dpr]);
+        ctx.beginPath(); ctx.moveTo(X(S[hov]), Y(S[hov])); ctx.lineTo(X(Tr[hov]), Y(Tr[hov])); ctx.stroke(); ctx.setLineDash([]);
+      }
       // legend
       ctx.font = `${13 * dpr}px "Noto Sans", sans-serif`; ctx.fillStyle = C.ink2; ctx.textBaseline = "middle";
       ctx.beginPath(); ctx.arc(16 * dpr, 18 * dpr, 4.4 * dpr, 0, 2 * Math.PI); ctx.fillStyle = C.blueDark; ctx.fill();
@@ -178,8 +194,26 @@
     let drag = null;
     const ang = (e) => { const r = cv.getBoundingClientRect(); return Math.atan2(-(e.clientY - r.top - r.height / 2), e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
     cv.addEventListener("pointerdown", (e) => { cancelAnimationFrame(anim); drag = { a: ang(e), t: theta }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener("pointermove", (e) => { if (drag) setAngle(drag.t + ang(e) - drag.a); });
+    cv.addEventListener("pointermove", (e) => {
+      if (drag) { setAngle(drag.t + ang(e) - drag.a); return; }
+      // hover: nearest circle or square under the pointer
+      const r = cv.getBoundingClientRect(), k = cv.width / r.width, s = cv.width / 2.5, o = cv.width / 2;
+      const mx = (e.clientX - r.left) * k, my = (e.clientY - r.top) * k, a = theta * Math.PI / 180;
+      let best = -1, bd = (12 * k) ** 2;
+      S.forEach((p, i) => {
+        const q = rot(T[i], a);
+        [p, q].forEach((u) => { const d = (o + u[0] * s - mx) ** 2 + (o - u[1] * s - my) ** 2; if (d < bd) { bd = d; best = i; } });
+      });
+      if (best !== hov) { hov = best; draw(); }
+      if (best < 0) { hideTip(); return; }
+      showTip(e, `<img src="${thumb(img[best])}" alt="">${CATS[cat[best]].name}`);
+    });
     cv.addEventListener("pointerup", () => { drag = null; });
+    cv.addEventListener("pointerleave", () => { hov = -1; hideTip(); draw(); });
+    // category legend with example images
+    const leg = document.getElementById("demo-legend");
+    if (leg) leg.innerHTML = CATS.map((c) => `<div class="cat"><span class="dot" style="background:${c.col}"></span>` +
+      `<span class="nm">${c.name}</span>${c.imgs.slice(0, 3).map((id) => `<img src="${thumb(id)}" alt="">`).join("")}</div>`).join("");
     window.addEventListener("resize", resize);
     generate(); resize();
     // play once when the demo first scrolls into view

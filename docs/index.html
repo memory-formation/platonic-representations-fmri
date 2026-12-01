@@ -19,7 +19,7 @@
 <!-- ============================================================ header -->
 <header class="hero">
   <div class="container narrow">
-    <p class="venue">NeurIPS 2026</p>
+    <a class="venue" href="https://neurips.cc/virtual/2026/loc/sydney/poster/148860" target="_blank" rel="noopener">NeurIPS 2026</a><br>
     <h1>Platonic Representations in the Human Brain:<br>Unsupervised Recovery of Universal Geometry</h1>
     <p class="authors">
       <a href="https://github.com/pablomm" target="_blank" rel="noopener">Pablo Marcos-Manchón</a><sup>1,2</sup>
@@ -44,35 +44,6 @@
 
 <main>
 
-<!-- ============================================================ TL;DR + demo -->
-<section class="container" id="tldr">
-  <p class="tldr"><strong>TL;DR</strong> Embeddings learned from each brain alone can be translated across people with
-    <em>one orthogonal rotation per subject</em>, without any paired cross-subject data.</p>
-
-  <div class="demo card">
-    <div class="demo-text">
-      <h3>Two brains, one geometry</h3>
-      <p>Each point is an image. Circles are where <span class="tag s">subject&nbsp;s</span> places it,
-        squares where <span class="tag t">subject&nbsp;t</span> places it, in their own, independently learned spaces.
-        Colours are image categories, shown only to help you see the structure.</p>
-      <p>The two clouds have the <strong>same shape</strong>, but are rotated. Rotate subject&nbsp;t until it fits.
-        The rotation is found from the geometry alone: the method never sees which circle matches which square.</p>
-      <div class="demo-controls">
-        <button class="btn small" id="demo-play">&#9654; Align</button>
-        <button class="btn small ghost" id="demo-shuffle">New brains</button>
-      </div>
-      <label class="slider-label">Rotation of subject&nbsp;t
-        <input type="range" id="demo-angle" min="0" max="360" step="1" value="0">
-      </label>
-      <div class="demo-stats">
-        <div><span id="demo-r1" class="big">0.00</span><span class="lbl">R@1: images whose nearest square is their own</span></div>
-      </div>
-      <p class="note">Toy 2-D illustration. Real embeddings have 128 dimensions.</p>
-    </div>
-    <div class="demo-canvas-wrap"><canvas id="demo-canvas" width="520" height="520" aria-label="Interactive alignment of two point clouds"></canvas></div>
-  </div>
-</section>
-
 <!-- ============================================================ abstract -->
 <section class="container narrow" id="abstract">
   <h2>Abstract</h2>
@@ -89,30 +60,163 @@
   </p>
 </section>
 
+<!-- ============================================================ how it works -->
+<section class="container" id="tldr">
+  <h2>How it works</h2>
+  <p class="tldr"><strong>TL;DR</strong> Embeddings learned from each brain alone can be translated across people with
+    <em>one orthogonal rotation per subject</em>, without any paired cross-subject data.</p>
+
+  <div class="card hiw" id="hiw">
+    <div class="hiw-top">
+      <div class="hiw-pick">
+        <span class="hiw-label">1 · Pick an image</span>
+        <div class="hiw-thumbs" id="hiw-thumbs"></div>
+      </div>
+      <div class="hiw-subjects">
+        <span class="hiw-label">Subjects</span>
+        <select id="hiw-sa" aria-label="First subject"></select>
+        <select id="hiw-sb" aria-label="Second subject"></select>
+      </div>
+    </div>
+
+    <div class="hiw-flow-wrap"><div class="hiw-flow">
+      <div class="hiw-col hiw-img">
+        <img id="hiw-image" alt="">
+        <p id="hiw-caption" class="hiw-cap"></p>
+      </div>
+      <div class="hiw-arrows" aria-hidden="true"><span>→</span><span>→</span></div>
+      <div class="hiw-col hiw-brains">
+        <span class="hiw-step">2 · Brain activity</span>
+        <div class="hiw-row a"><span class="who" id="hiw-na"></span><img id="hiw-fa" alt="cortical flatmap, first subject"></div>
+        <div class="hiw-row b"><span class="who" id="hiw-nb"></span><img id="hiw-fb" alt="cortical flatmap, second subject"></div>
+        <img class="hiw-cbar" src="assets/hiw/flatmaps/colorbar.png" alt="colour scale: z-scored response from -2.5 to 2.5">
+      </div>
+      <div class="hiw-arrows" aria-hidden="true"><span>→</span><span>→</span></div>
+      <div class="hiw-col hiw-enc">
+        <span class="hiw-step">3 · Encoder</span>
+        <div class="enc a"><svg viewBox="0 0 52 72" aria-hidden="true"><polygon points="2,2 50,15 50,57 2,70" /><text x="27" y="40" text-anchor="middle"><tspan class="it">f</tspan><tspan id="hiw-ea" class="sub" dy="5"></tspan></text></svg></div>
+        <div class="enc b"><svg viewBox="0 0 52 72" aria-hidden="true"><polygon points="2,2 50,15 50,57 2,70" /><text x="27" y="40" text-anchor="middle"><tspan class="it">f</tspan><tspan id="hiw-eb" class="sub" dy="5"></tspan></text></svg></div>
+      </div>
+      <div class="hiw-arrows" aria-hidden="true"><span>→</span><span>→</span></div>
+      <div class="hiw-col hiw-own">
+        <span class="hiw-step">4 · Own spaces</span>
+        <svg id="hiw-own-a" class="cloud a" viewBox="-1.12 -1.12 2.24 2.24"></svg>
+        <svg id="hiw-own-b" class="cloud b" viewBox="-1.12 -1.12 2.24 2.24"></svg>
+      </div>
+      <div class="hiw-rot" aria-hidden="true">
+        <svg viewBox="0 0 64 230">
+          <defs><marker id="hiw-head" viewBox="-1 -1 12 12" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+            <path d="M2,0.5 L9.5,5 L2,9.5" fill="none" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <path d="M4,54 C30,54 38,92 60,106" marker-end="url(#hiw-head)"/>
+          <path d="M4,176 C30,176 38,138 60,124" marker-end="url(#hiw-head)"/>
+          <text x="22" y="40" text-anchor="middle"><tspan class="it">R</tspan><tspan id="hiw-ra" class="sub" dy="4"></tspan></text>
+          <text x="22" y="200" text-anchor="middle"><tspan class="it">R</tspan><tspan id="hiw-rb" class="sub" dy="4"></tspan></text>
+        </svg>
+      </div>
+      <div class="hiw-col hiw-shared">
+        <span class="hiw-step">5 · Shared space 𝒵</span>
+        <svg id="hiw-shared" class="cloud shared" viewBox="-1.12 -1.12 2.24 2.24"></svg>
+        <div class="hiw-toggle toggle" id="hiw-mode">
+          <button data-value="before">Before rotation</button><button data-value="after" class="on">After rotation</button>
+        </div>
+      </div>
+    </div></div>
+    <p class="hiw-hint">Each dot is one of the 515 test images, which no subject saw during training. Hover a dot to see its image
+      and where it lies in every space. In each subject's own space the clouds look unrelated; after one rotation per
+      subject, the same image from both brains lands in the same place.</p>
+  </div>
+
+  <div class="cards three hiw-explain">
+    <div class="card step">
+      <span class="step-id">f</span>
+      <h3>Self-supervised encoder</h3>
+      <p>Each subject saw every training image up to 3 times. The encoder learns to put the repeats of the same image
+        together and different images apart. No labels, no other subjects, no AI-model features: only that subject's own
+        brain responses.</p>
+    </div>
+    <div class="card step">
+      <span class="step-id">R</span>
+      <h3>Unsupervised rotation</h3>
+      <p>Subjects saw different training images, so there are no pairs to match. Because the spaces have the same shape,
+        the rotation can be found from their geometry alone (try it below), then synchronized into one rotation per subject.</p>
+    </div>
+    <div class="card step">
+      <span class="step-id">𝒵</span>
+      <h3>Shared space</h3>
+      <p>After rotation, all subjects live in one coordinate system: an image seen by one person can be found among the
+        responses of another (R@1 0.82 across 56 pairs, chance 0.002).</p>
+    </div>
+  </div>
+
+  <h3 class="section-title" id="intuition">Intuition: why one rotation is enough</h3>
+  <div class="demo card">
+    <div class="demo-text">
+      <ul class="intuition">
+        <li><strong>Stable signal.</strong> Each encoder keeps the part of a brain's response that is stable across
+          repetitions of the same image. The result is an embedding space whose distances capture how that brain relates
+          images to each other.</li>
+        <li><strong>Same shape.</strong> Learned independently, the spaces of different subjects are highly similar: the same
+          clusters (animals, food, vehicles, sports) at the same distances from each other. Only the orientation differs,
+          because each encoder picks its axes arbitrarily.</li>
+        <li><strong>One rotation.</strong> A rotation changes the orientation but keeps every distance, so one rotation makes
+          the two clouds overlap. Because the shape is not symmetric, only one rotation fits, and it can be found by matching
+          shapes, without knowing which circle goes with which square.</li>
+      </ul>
+      <div class="demo-controls">
+        <button class="btn small" id="demo-play">&#9654; Align</button>
+        <button class="btn small ghost" id="demo-shuffle">New brains</button>
+      </div>
+      <label class="slider-label">Rotation of subject&nbsp;t
+        <input type="range" id="demo-angle" min="0" max="360" step="1" value="0">
+      </label>
+      <div class="demo-stats">
+        <div class="r1-line"><span class="big">R@1: <span id="demo-r1">0.00</span></span><span class="lbl">Recall@1 (R@1): fraction of images whose nearest square is their own match</span></div>
+      </div>
+      <p class="note">Hover a point to see its image; drag the cloud or use the slider. Toy 2-D illustration with real images; real embeddings have 128 dimensions.</p>
+    </div>
+    <div class="demo-canvas-wrap"><canvas id="demo-canvas" width="520" height="520" aria-label="Interactive alignment of two point clouds"></canvas>
+      <div class="demo-legend" id="demo-legend"></div></div>
+  </div>
+</section>
+
 <!-- ============================================================ idea -->
 <section class="container" id="idea">
   <h2>The idea</h2>
   <div class="two-col">
     <div>
-      <p>The <strong>Platonic Representation Hypothesis</strong> proposes that AI models trained on different data and
-        objectives converge to a shared geometry of the world. Its <strong>strong version</strong> goes further: that
-        geometry is enough to translate embeddings from one model to another <em>without any paired data</em>.</p>
-      <p>Brains are trained on the world too. If two people see different images, can we still map one person's brain
+      <p>The <strong>Platonic Representation Hypothesis</strong> <a class="cite" href="#ref-1">[1]</a> proposes that AI models trained on different data
+        and objectives converge to a shared geometry of the world. Its <strong>strong version</strong> <a class="cite" href="#ref-2">[2]</a> goes further:
+        that geometry is enough to translate embeddings from one model to another <em>without any paired data</em>.</p>
+      <p>Brains learn from the world too. If two people see different images, can we still map one person's brain
         activity onto the other's, using nothing but the geometry of each brain's own responses?</p>
-      <p>Usual approaches to aligning brains need everyone to see the same stimuli, or route activity through the features
-        of an AI model. We use neither.</p>
+      <p>Usual approaches to aligning brains need everyone to see the same stimuli (e.g. hyperalignment <a class="cite" href="#ref-3">[3]</a>), or route
+        activity through the features of an AI model. We use neither.</p>
     </div>
     <figure class="icon-fig">
       <img src="assets/img/platonic.png" alt="The world (a cone and a brain), its image projection, and a human observer whose brain responds to it">
-      <figcaption>A nod to the original Platonic figure: the world, its projection, and the brain that perceives it.</figcaption>
+      <figcaption>A nod to the original Platonic figure <a class="cite" href="#ref-1">[1]</a>: the world, its projection, and the brain that perceives it.</figcaption>
     </figure>
   </div>
-  <figure class="wide">
-    <img src="assets/img/concept.png" alt="AI models and human brains are each mapped into a shared space with one rotation each">
-    <figcaption>AI models (top) can be translated through a shared space without paired data. We do the same for human
-      brains (bottom): each subject saw different images, and one unsupervised rotation per subject maps its embeddings
-      into a shared space&nbsp;𝒵.</figcaption>
-  </figure>
+</section>
+
+<!-- ============================================================ problem setup -->
+<section class="container" id="setup">
+  <h2>Problem setup</h2>
+  <div class="setup">
+    <figure>
+      <img src="assets/img/concept.png" alt="AI models and human brains are each mapped into a shared space with one rotation each">
+    </figure>
+    <div class="setup-text">
+      <p><strong>Subjects.</strong> Each subject <i>s</i> sees its own set of images; no training image is shared between
+        subjects.</p>
+      <p><strong>Encoders.</strong> A subject encoder <i>f<sub>s</sub></i>, trained on that subject's data only, maps
+        brain responses to a 128-D embedding space 𝒵<sup>(s)</sup>.</p>
+      <p><strong>Goal.</strong> Map every 𝒵<sup>(s)</sup> into one shared space 𝒵, without paired images and without
+        AI-model features.</p>
+      <p><strong>Hypothesis.</strong> Subject spaces are noisy copies of one shared geometry, so they differ by an
+        isometry: one orthogonal rotation <i>R<sub>s</sub></i> per subject, as for AI models <a class="cite" href="#ref-2">[2]</a>.</p>
+    </div>
+  </div>
 </section>
 
 <!-- ============================================================ method -->
@@ -131,7 +235,7 @@
     <div class="card step">
       <span class="step-id">B</span>
       <h3>Pairwise translation</h3>
-      <p>Unsupervised mini-vec2vec: K-means anchors matched from geometry alone, then iterative orthogonal Procrustes.
+      <p>Unsupervised mini-vec2vec <a class="cite" href="#ref-5">[5]</a>: K-means anchors matched from geometry alone, then iterative orthogonal Procrustes.
         No paired images are used.</p>
     </div>
     <div class="card step">
@@ -148,7 +252,7 @@
   <h2>Data</h2>
   <div class="two-col data-col">
     <ul class="bullets">
-      <li><strong>Natural Scenes Dataset</strong>: 8 subjects viewing up to 10,000 natural images, each up to 3 times.</li>
+      <li><strong>Natural Scenes Dataset</strong> <a class="cite" href="#ref-4">[4]</a>: 8 subjects viewing up to 10,000 natural images, each up to 3 times.</li>
       <li><strong>Training</strong>: each subject's own images only. No training image is shared between subjects.</li>
       <li><strong>Test</strong>: 515 images seen 3 times by all 8 subjects, used only for evaluation.</li>
     </ul>
@@ -239,6 +343,18 @@
   </ul>
 </section>
 
+<!-- ============================================================ references -->
+<section class="container narrow" id="references">
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="ref-1">M. Huh, B. Cheung, T. Wang, P. Isola. <a href="https://arxiv.org/abs/2405.07987" target="_blank" rel="noopener">The Platonic Representation Hypothesis</a>. <em>ICML</em>, 2024.</li>
+    <li id="ref-2">R. Jha, C. Zhang, V. Shmatikov, J. X. Morris. <a href="https://arxiv.org/abs/2505.12540" target="_blank" rel="noopener">Harnessing the Universal Geometry of Embeddings</a>. <em>NeurIPS</em>, 2025.</li>
+    <li id="ref-3">J. V. Haxby et al. <a href="https://doi.org/10.1016/j.neuron.2011.08.026" target="_blank" rel="noopener">A common, high-dimensional model of the representational space in human ventral temporal cortex</a>. <em>Neuron</em> 72(2), 2011.</li>
+    <li id="ref-4">E. J. Allen et al. <a href="https://doi.org/10.1038/s41593-021-00962-x" target="_blank" rel="noopener">A massive 7T fMRI dataset to bridge cognitive neuroscience and artificial intelligence</a>. <em>Nature Neuroscience</em> 25, 2022.</li>
+    <li id="ref-5">G. Dar. <a href="https://arxiv.org/abs/2510.02348" target="_blank" rel="noopener">mini-vec2vec: Scaling universal geometry alignment with linear transformations</a>. arXiv:2510.02348, 2026.</li>
+  </ol>
+</section>
+
 <!-- ============================================================ bibtex -->
 <section class="container narrow" id="bibtex">
   <h2>BibTeX</h2>
@@ -268,6 +384,8 @@
 
 <div id="tooltip" class="tooltip" role="tooltip"></div>
 <script src="assets/js/data.js"></script>
+<script src="assets/hiw/hiw.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/hiw.js"></script>
 </body>
 </html>
