@@ -171,26 +171,30 @@
       series: [{ ys: R.L_NCE, color: C.blueDark, width: 2 }, { ys: R.L_pull, color: C.green, width: 2 }] });
   })();
 
-  // ------------------------------------------------------------------ B1 anchors: real centroids and kernels (S1 -> S2)
+  // ------------------------------------------------------------------ B1 anchors: matched centroids (S1 -> S2)
   (function anchors() {
     const host = $("fig-anchors");
-    if (!host || !M.anchors) return;
+    if (!host || !M.anchors || !M.anchors.view) return;
     host.innerHTML = `<div class="mw-head"><span class="mw-title">Matching clusters across two brains (S1 → S2)</span>
       <span class="hint-sm">hover a cluster to see its match</span></div>`;
-    const A = M.anchors, k = A.perm.length, s = svgIn(host, 760, 470);
-    const hue = (i) => `hsl(${Math.round(i * 360 / k)}, 55%, 48%)`;
-    const f = fit(A.c2.concat(A.c1));
-    const P1 = A.c1.map((p) => { const [x, y] = f(p); return [190 + x * 115, 150 + y * 115]; });
-    const P2 = A.c2.map((p) => { const [x, y] = f(p); return [570 + x * 115, 150 + y * 115]; });
-    [[190, "subject S1"], [570, "subject S2"]].forEach(([cx, lab]) => {
-      el("circle", { cx, cy: 150, r: 130, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
-      T(s, cx, 300, `${lab}: 20 clusters`, { "font-size": 13, "font-weight": 600, fill: C.ink });
-    });
-    const links = el("g", {}, s);
+    const head = host.querySelector(".mw-head");
+    const A = M.anchors, V = A.view, k = A.perm.length, s = svgIn(host, 760, 470);
+    const hue = (i) => `hsl(${Math.round(i * 360 / k)}, 58%, 46%)`;
     const inv = Array(k); A.perm.forEach((j, i) => (inv[j] = i));
-    const dots1 = P1.map(([x, y], i) => el("circle", { cx: x, cy: y, r: 8, fill: hue(i), stroke: "#fff", "stroke-width": 1.5, style: "cursor:pointer" }, s));
-    const dots2 = P2.map(([x, y], j) => el("circle", { cx: x, cy: y, r: 8, fill: hue(inv[j]), stroke: "#fff", "stroke-width": 1.5, style: "cursor:pointer" }, s));
-    // kernels below: S1 and S2 reordered by the matching
+    const sc2 = 112 / Math.max(...V.c2.flat().map(Math.abs)), sc1 = 112 / Math.max(...V.c1_own.flat().map(Math.abs));
+    const L = [190, 150], Rr = [570, 150];
+    const own1 = V.c1_own.map(([x, y]) => [L[0] + x * sc1, L[1] - y * sc1]);
+    const rot1 = V.c1_rot.map(([x, y]) => [Rr[0] + x * sc2, Rr[1] - y * sc2]);
+    const pos2 = V.c2.map(([x, y]) => [Rr[0] + x * sc2, Rr[1] - y * sc2]);
+    const circL = el("circle", { cx: L[0], cy: L[1], r: 130, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
+    el("circle", { cx: Rr[0], cy: Rr[1], r: 130, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
+    const labL = T(s, L[0], 300, "subject S1, its own axes", { "font-size": 13, "font-weight": 600, fill: C.ink });
+    T(s, Rr[0], 300, "subject S2", { "font-size": 13, "font-weight": 600, fill: C.ink });
+    const links = el("g", {}, s);
+    // S2 clusters: squares; S1 clusters: circles, same colour when matched
+    const sq = pos2.map(([x, y], j) => el("rect", { x: x - 7, y: y - 7, width: 14, height: 14, rx: 2, fill: "#fff", stroke: hue(inv[j]), "stroke-width": 2.4, style: "cursor:pointer" }, s));
+    const dots = own1.map(([x, y], i) => el("circle", { cx: x, cy: y, r: 7, fill: hue(i), stroke: "#fff", "stroke-width": 1.4, style: "cursor:pointer" }, s));
+    // kernels below
     const cs = 7, rows = [];
     function kernel(x0, Mk, lab) {
       const all = Mk.flat(), lo = Math.min(...all), hi = Math.max(...all);
@@ -202,18 +206,34 @@
     kernel(200, A.k1, "S1: similarity between its clusters");
     kernel(420, A.k2p, "S2, rows in matched order");
     T(s, 380, 404, "≈", { "font-size": 26, fill: C.ink });
-    function show(i) {
+    let t = 0, hov = null, anim = null;
+    const cur = (i) => [own1[i][0] + (rot1[i][0] - own1[i][0]) * t, own1[i][1] + (rot1[i][1] - own1[i][1]) * t];
+    function draw() {
+      dots.forEach((d, i) => { const [x, y] = cur(i); d.setAttribute("cx", x); d.setAttribute("cy", y); d.setAttribute("r", hov === i ? 10 : 7); });
+      sq.forEach((q, j) => { const big = hov !== null && A.perm[hov] === j; q.setAttribute("stroke-width", big ? 3.6 : 2.4); });
+      circL.setAttribute("opacity", 1 - t);
+      labL.setAttribute("opacity", 1 - t);
       links.innerHTML = "";
-      dots1.forEach((d, q) => d.setAttribute("r", q === i ? 11 : 8));
-      dots2.forEach((d, q) => d.setAttribute("r", i !== null && q === A.perm[i] ? 11 : 8));
-      rows.forEach((r) => r.setAttribute("visibility", i === null ? "hidden" : "visible"));
-      if (i === null) return;
-      const [x1, y1] = P1[i], [x2, y2] = P2[A.perm[i]];
-      el("path", { d: `M${x1},${y1} C${x1 + 120},${y1 - 60} ${x2 - 120},${y2 - 60} ${x2},${y2}`, fill: "none", stroke: hue(i), "stroke-width": 2.4 }, links);
-      rows.forEach((r) => r.setAttribute("y", 330 + i * cs));
+      rows.forEach((r) => r.setAttribute("visibility", hov === null ? "hidden" : "visible"));
+      if (hov === null) return;
+      const [x1, y1] = cur(hov), [x2, y2] = pos2[A.perm[hov]];
+      el("path", { d: `M${x1},${y1} C${x1 + 90 * (1 - t)},${y1 - 50 * (1 - t)} ${x2 - 90 * (1 - t)},${y2 - 50 * (1 - t)} ${x2},${y2}`, fill: "none", stroke: hue(hov), "stroke-width": 2.4 }, links);
+      rows.forEach((r) => r.setAttribute("y", 330 + hov * cs));
     }
-    dots1.forEach((d, i) => { d.addEventListener("mouseenter", () => show(i)); d.addEventListener("mouseleave", () => show(null)); });
-    dots2.forEach((d, j) => { d.addEventListener("mouseenter", () => show(inv[j])); d.addEventListener("mouseleave", () => show(null)); });
+    dots.forEach((d, i) => { d.addEventListener("mouseenter", () => { hov = i; draw(); }); d.addEventListener("mouseleave", () => { hov = null; draw(); }); });
+    sq.forEach((q, j) => { q.addEventListener("mouseenter", () => { hov = inv[j]; draw(); }); q.addEventListener("mouseleave", () => { hov = null; draw(); }); });
+    toggle(head, [["own", "Separate spaces"], ["rot", "S1 rotated onto S2"]], "own", (v) => {
+      cancelAnimationFrame(anim);
+      const from = t, to = v === "rot" ? 1 : 0, t0 = performance.now();
+      const step = (now) => { const q = Math.min(1, (now - t0) / 1100), e = q < 0.5 ? 4 * q ** 3 : 1 - Math.pow(-2 * q + 2, 3) / 2; t = from + (to - from) * e; draw(); if (q < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+    });
+    draw();
+    const note = document.createElement("p");
+    note.className = "mw-note";
+    note.innerHTML = "Circles: the 20 cluster centres of S1; squares: those of S2; same colour = matched by π, found only by comparing the two similarity matrices. " +
+      "Press “S1 rotated onto S2”: the rotation fitted on these 20 pairs brings each S1 cluster onto its S2 match.";
+    host.appendChild(note);
   })();
 
   // ------------------------------------------------------------------ B2 ICP iterations (S1 -> S2)
@@ -221,7 +241,7 @@
     const host = $("fig-icp");
     if (!host || !M.icp) return;
     const I = M.icp, n = I.iters.length;
-    host.innerHTML = `<div class="mw-head"><span class="mw-title">S1 rotated onto S2, iteration by iteration</span>
+    host.innerHTML = `<div class="mw-head"><span class="mw-title">S1 → S2, by iteration</span>
       <label class="mw-slider">iteration <b id="icp-it">0</b><input type="range" id="icp-r" min="-1" max="${n - 1}" value="-1"></label>
       <button class="btn small ghost" id="icp-play">▶ Play</button></div>
       <svg id="icp-svg" class="icp-big" viewBox="-1.08 -1.08 2.16 2.16"></svg>

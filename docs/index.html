@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/style.css?v=20">
+  <link rel="stylesheet" href="assets/css/style.css?v=24">
 </head>
 <body>
 
@@ -499,6 +499,20 @@
       and look at the images that score highest and lowest on it. No labels are used; the names come from the top images.</p>
   </div>
   <div id="fig-dims" class="diagram wide-diagram"></div>
+  <div class="bases-block">
+    <h4>Different global bases</h4>
+    <div class="bases-row">
+      <div id="fig-bases" class="diagram"></div>
+      <div class="bases-text">
+        <p>All subjects are first aligned to the common space 𝒵 by their own rotations \(R_s\). Any further rotation
+          \(R^*\), applied to everyone at once, keeps that alignment but changes which directions we call axes. The
+          criterion decides \(R^*\):</p>
+        <div class="toggle small" id="bases-sel"></div>
+        <div class="bases-eq" id="bases-eq"></div>
+        <p class="bases-desc" id="bases-desc"></p>
+      </div>
+    </div>
+  </div>
   <div class="card axes-card" id="axes-widget"></div>
 </section>
 
@@ -695,19 +709,19 @@
 </footer>
 
 <div id="tooltip" class="tooltip" role="tooltip"></div>
-<script src="assets/js/data.js?v=20"></script>
-<script src="assets/hiw/hiw.js?v=20"></script>
-<script src="assets/js/main.js?v=20"></script>
-<script src="assets/js/hiw.js?v=20"></script>
-<script src="assets/js/method.js?v=20"></script>
-<script src="assets/js/extra.js?v=20"></script>
-<script src="assets/p2/p2.js?v=20"></script>
-<script src="assets/p3/p3.js?v=20"></script>
-<script src="assets/p4/p4.js?v=20"></script>
-<script src="assets/js/p2view.js?v=20"></script>
-<script src="assets/method/method_data.js?v=20"></script>
-<script src="assets/js/mview.js?v=20"></script>
-<script src="assets/js/toc.js?v=20"></script>
+<script src="assets/js/data.js?v=24"></script>
+<script src="assets/hiw/hiw.js?v=24"></script>
+<script src="assets/js/main.js?v=24"></script>
+<script src="assets/js/hiw.js?v=24"></script>
+<script src="assets/js/method.js?v=24"></script>
+<script src="assets/js/extra.js?v=24"></script>
+<script src="assets/p2/p2.js?v=24"></script>
+<script src="assets/p3/p3.js?v=24"></script>
+<script src="assets/p4/p4.js?v=24"></script>
+<script src="assets/js/p2view.js?v=24"></script>
+<script src="assets/method/method_data.js?v=24"></script>
+<script src="assets/js/mview.js?v=24"></script>
+<script src="assets/js/toc.js?v=24"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>

@@ -49,7 +49,7 @@
     if (!host) return;
     host.innerHTML = `
       <div class="axes-basis"><span class="hint-sm">Global basis</span>
-        <div class="toggle small" id="axes-basis"><button data-v="pca">PCA</button><button data-v="varimax" class="on">Varimax</button><button data-v="hybrid">Hybrid</button><button data-v="ordered">Most consistent</button></div>
+        <div class="toggle small" id="axes-basis"><button data-v="ordered">Most consistent</button><button data-v="pca">PCA</button><button data-v="varimax" class="on">Varimax</button><button data-v="hybrid">Hybrid</button></div>
         <span class="hint-sm" id="axes-basis-note"></span></div>
       <div class="axes-chips" id="axes-chips"></div>
       <div class="axes-main">
@@ -76,8 +76,35 @@
     $("axes-basis").querySelectorAll("button").forEach((b) => { if (!BASES[b.dataset.v]) b.disabled = true; });
     let basis = "varimax", cur = 1;
     const axList = () => BASES[basis].axes;
+    // the "Different global bases" block above shares this selection
+    const BINFO = {
+      ordered: { name: "Most consistent", angle: 10,
+        tex: String.raw`R^*=\arg\max_R\sum_k w_k\,c_k(R)`,
+        desc: "c_k is the mean correlation between the cortical maps of axis k in every pair of subjects; decreasing weights w_k put the most consistent axes first." },
+      pca: { name: "PCA", angle: 32,
+        tex: String.raw`\bar Z^\top\bar Z=V\Lambda V^\top,\qquad R^*=V\ \ (\lambda_1\ge\lambda_2\ge\dots)`,
+        desc: "Axes ordered by the variance of the image scores: broad contrasts first." },
+      varimax: { name: "Varimax", angle: 55,
+        tex: String.raw`R^*=\arg\max_R\sum_k\operatorname{Var}_i\big(s_{ik}^2\big),\quad S=\bar Z R`,
+        desc: "Each image scores high on few axes, so axes become sparse and category-like." },
+      hybrid: { name: "Hybrid", angle: 62,
+        tex: String.raw`R^*=\arg\max_R\ \mathrm{varimax}(\bar Z R)+\lambda\sum_k c_k(R)`,
+        desc: "Varimax plus the requirement that each axis has the same cortical map in every subject (c_k as above, λ = 1)." },
+    };
+    const sel = $("bases-sel");
+    if (sel) sel.innerHTML = ["ordered", "pca", "varimax", "hybrid"].map((b) => `<button data-v="${b}">${BINFO[b].name}</button>`).join("");
+    if (sel) sel.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && BASES[b.dataset.v]) setBasis(b.dataset.v); });
+    function renderEq(b) {
+      const host = $("bases-eq"); if (!host) return;
+      if (window.katex) katex.render(BINFO[b].tex, host, { displayMode: true, throwOnError: false });
+      else { host.textContent = ""; window.addEventListener("load", () => renderEq(basis), { once: true }); }
+      $("bases-desc").textContent = BINFO[b].desc;
+      if (window.__drawBases) window.__drawBases(BINFO[b].angle);
+    }
     function setBasis(b) {
       basis = b;
+      if (sel) sel.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === b));
+      renderEq(b);
       $("axes-basis").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === b));
       $("axes-basis-note").textContent = NOTE[b];
       cur = b === "varimax" ? 1 : 0;
@@ -101,6 +128,57 @@
       $("axes-parcels").innerHTML = `<strong>Strongest regions</strong> (HCP-MMP1): ${nice}`;
     }
     setBasis(BASES.ordered ? "ordered" : "varimax");
+  })();
+
+  // ------------------------------------------------------------------ 1b. diagram: subjects -> common space -> global rotation
+  (function basesDiagram() {
+    const host = $("fig-bases");
+    if (!host) return;
+    host.innerHTML = "";
+    const s = el("svg", { viewBox: "0 0 560 250", role: "img" }, host);
+    const m = el("marker", { id: "bh", viewBox: "-1 -1 12 12", refX: 9.5, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto" }, el("defs", {}, s));
+    el("path", { d: "M2,0.5 L9.5,5 L2,9.5", fill: "none", stroke: "#333", "stroke-width": 1.5, "stroke-linecap": "round" }, m);
+    let seed = 4; const rng = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const cloud = Array.from({ length: 14 }, () => [(rng() - 0.5) * 1.6, (rng() - 0.5) * 0.9]);
+    const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+    // eight subject spaces, each in its own orientation
+    for (let k = 0; k < 8; k++) {
+      const cx = 36 + (k % 2) * 62, cy = 30 + Math.floor(k / 2) * 58, a = k * 0.8;
+      el("circle", { cx, cy, r: 24, fill: C.greenLight, stroke: C.green, "stroke-width": 1.1 }, s);
+      cloud.forEach((p) => { const q = rot(p, a); el("circle", { cx: cx + q[0] * 14, cy: cy + q[1] * 14, r: 1.6, fill: C.blue }, s); });
+      el("text", { x: cx, y: cy + 36, "text-anchor": "middle", "font-size": 9, fill: C.muted }, s, `S${k + 1}`);
+      el("path", { d: `M${cx + 26},${cy} C190,${cy} 190,125 214,125`, fill: "none", stroke: "#9aa3b2", "stroke-width": 1 }, s);
+    }
+    el("text", { x: 196, y: 112, "text-anchor": "middle", "font-size": 12, "font-style": "italic", fill: C.ink, "font-family": "Noto Serif, Georgia, serif" }, s, "Rₛ");
+    // common space with its arbitrary axes
+    const Z = [280, 125];
+    el("circle", { cx: Z[0], cy: Z[1], r: 60, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
+    cloud.forEach((p) => el("circle", { cx: Z[0] + p[0] * 34, cy: Z[1] + p[1] * 34, r: 2.4, fill: C.blue }, s));
+    [[0, "#9aa3b2"], [90, "#9aa3b2"]].forEach(([d]) => { const a = d * Math.PI / 180; el("line", { x1: Z[0], y1: Z[1], x2: Z[0] + 50 * Math.cos(a), y2: Z[1] - 50 * Math.sin(a), stroke: "#9aa3b2", "stroke-width": 1.4, "marker-end": "url(#bh)" }, s); });
+    el("text", { x: Z[0], y: 205, "text-anchor": "middle", "font-size": 11, fill: C.ink2 }, s, "common space 𝒵");
+    el("text", { x: Z[0], y: 219, "text-anchor": "middle", "font-size": 10, fill: C.muted }, s, "aligned, arbitrary axes");
+    el("path", { d: "M346,125 L398,125", fill: "none", stroke: "#333", "stroke-width": 1.5, "marker-end": "url(#bh)" }, s);
+    el("text", { x: 372, y: 115, "text-anchor": "middle", "font-size": 13, "font-style": "italic", fill: C.ink, "font-family": "Noto Serif, Georgia, serif" }, s, "R*");
+    // same cloud, chosen axes (angle depends on the basis)
+    const B = [470, 125];
+    el("circle", { cx: B[0], cy: B[1], r: 60, fill: C.greenLight, stroke: C.green, "stroke-width": 1.6 }, s);
+    cloud.forEach((p) => el("circle", { cx: B[0] + p[0] * 34, cy: B[1] + p[1] * 34, r: 2.4, fill: C.blue }, s));
+    const axG = el("g", {}, s);
+    el("text", { x: B[0], y: 205, "text-anchor": "middle", "font-size": 11, fill: C.ink2 }, s, "same space, chosen axes");
+    const lab = el("text", { x: B[0], y: 219, "text-anchor": "middle", "font-size": 10, fill: C.blueDark, "font-weight": 600 }, s, "");
+    const COLS = ["#c08a1e", "#3d6ab3", "#5b8f3a"];
+    window.__drawBases = (deg, name) => {
+      axG.innerHTML = "";
+      [0, 90, 180 + 45].forEach((off, i) => {
+        if (i === 2) return;
+        const a = (deg + off) * Math.PI / 180;
+        el("line", { x1: B[0], y1: B[1], x2: B[0] + 52 * Math.cos(a), y2: B[1] - 52 * Math.sin(a), stroke: COLS[i], "stroke-width": 2.4, "marker-end": "url(#bh)" }, axG);
+      });
+      const cur = document.querySelector("#bases-sel .on");
+      lab.textContent = cur ? cur.textContent : "";
+    };
+    const on = document.querySelector("#bases-sel .on");
+    if (on) on.click();
   })();
 
   // ------------------------------------------------------------------ 2. within-subject repeats
