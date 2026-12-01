@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry"
+type: software
+authors:
+  - family-names: "Marcos-Manchón"
+    given-names: "Pablo"
+    affiliation: "University of Barcelona"
+  - family-names: "Jha"
+    given-names: "Rishi"
+    affiliation: "Cornell University"
+  - family-names: "Fuentemilla"
+    given-names: "Lluís"
+    affiliation: "University of Barcelona; Bellvitge Institute for Biomedical Research (IDIBELL)"
+repository-code: "https://github.com/memory-formation/platonic-representations-fmri"
+url: "https://memory-formation.github.io/platonic-representations-fmri/"
+license: MIT
+keywords:
+  - fMRI
+  - neuroscience
+  - representation learning
+  - representational alignment
+  - Platonic Representation Hypothesis
+  - Natural Scenes Dataset
+  - NeurIPS 2026
+preferred-citation:
+  type: conference-paper
+  title: "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry"
+  authors:
+    - family-names: "Marcos-Manchón"
+      given-names: "Pablo"
+    - family-names: "Jha"
+      given-names: "Rishi"
+    - family-names: "Fuentemilla"
+      given-names: "Lluís"
+  collection-title: "Advances in Neural Information Processing Systems"
+  conference:
+    name: "NeurIPS 2026"
+  year: 2026
+  url: "https://openreview.net/forum?id=udfnSh2EHl"
+  identifiers:
+    - type: other
+      value: "arXiv:2605.20496"
+      description: "arXiv preprint"
