@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platonic Representations in the Human Brain</title>
+  <meta name="description" content="Embeddings learned from each brain alone can be translated across people with one orthogonal rotation per subject, without any paired cross-subject data.">
+  <meta property="og:title" content="Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry">
+  <meta property="og:description" content="Embeddings learned from each brain alone can be translated across people with one orthogonal rotation per subject, without any paired cross-subject data.">
+  <meta property="og:image" content="assets/img/concept.png">
+  <link rel="icon" href="assets/img/platonic.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============================================================ header -->
+<header class="hero">
+  <div class="container narrow">
+    <p class="venue">NeurIPS 2026</p>
+    <h1>Platonic Representations in the Human Brain:<br>Unsupervised Recovery of Universal Geometry</h1>
+    <p class="authors">
+      <a href="https://github.com/pablomm" target="_blank" rel="noopener">Pablo Marcos-Manchón</a><sup>1,2</sup>
+      <a href="https://rishijha.com/" target="_blank" rel="noopener">Rishi Jha</a><sup>3</sup>
+      <a href="https://www.ub.edu/brainvitge/member/fuentemilla_ll/" target="_blank" rel="noopener">Lluís Fuentemilla</a><sup>1,2,4</sup>
+    </p>
+    <p class="affiliations">
+      <span><sup>1</sup><a href="https://web.ub.edu/en/web/departament-cognicio-desenvolupamenti-psicologia" target="_blank" rel="noopener">Dept. of Cognition, Development and Educational Psychology, University of Barcelona</a></span>
+      <span><sup>2</sup><a href="https://www.neurociencies.ub.edu/" target="_blank" rel="noopener">Institute of Neurosciences, University of Barcelona</a></span>
+      <span><sup>3</sup><a href="https://www.cs.cornell.edu/" target="_blank" rel="noopener">Dept. of Computer Science, Cornell University</a></span>
+      <span><sup>4</sup><a href="https://idibell.cat/en/" target="_blank" rel="noopener">Bellvitge Institute for Biomedical Research</a></span>
+    </p>
+    <nav class="links">
+      <a class="btn" href="https://arxiv.org/pdf/2605.20496" target="_blank" rel="noopener" id="link-paper"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z M14 2v6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2605.20496" target="_blank" rel="noopener" id="link-arxiv"><svg viewBox="0 0 24 24"><path d="M4 20 L12 4 L20 20 M7.5 13h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/memory-formation/platonic-representations-fmri" target="_blank" rel="noopener" id="link-code"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" fill="currentColor"/></svg>Code</a>
+      <a class="btn" href="https://openreview.net/forum?id=udfnSh2EHl" target="_blank" rel="noopener" id="link-openreview"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>OpenReview</a>
+      <a class="btn ghost" href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ TL;DR + demo -->
+<section class="container" id="tldr">
+  <p class="tldr"><strong>TL;DR</strong> Embeddings learned from each brain alone can be translated across people with
+    <em>one orthogonal rotation per subject</em>, without any paired cross-subject data.</p>
+
+  <div class="demo card">
+    <div class="demo-text">
+      <h3>Two brains, one geometry</h3>
+      <p>Each point is an image. Circles are where <span class="tag s">subject&nbsp;s</span> places it,
+        squares where <span class="tag t">subject&nbsp;t</span> places it, in their own, independently learned spaces.
+        Colours are image categories, shown only to help you see the structure.</p>
+      <p>The two clouds have the <strong>same shape</strong>, but are rotated. Rotate subject&nbsp;t until it fits.
+        The rotation is found from the geometry alone: the method never sees which circle matches which square.</p>
+      <div class="demo-controls">
+        <button class="btn small" id="demo-play">&#9654; Align</button>
+        <button class="btn small ghost" id="demo-shuffle">New brains</button>
+      </div>
+      <label class="slider-label">Rotation of subject&nbsp;t
+        <input type="range" id="demo-angle" min="0" max="360" step="1" value="0">
+      </label>
+      <div class="demo-stats">
+        <div><span id="demo-r1" class="big">0.00</span><span class="lbl">R@1: images whose nearest square is their own</span></div>
+      </div>
+      <p class="note">Toy 2-D illustration. Real embeddings have 128 dimensions.</p>
+    </div>
+    <div class="demo-canvas-wrap"><canvas id="demo-canvas" width="520" height="520" aria-label="Interactive alignment of two point clouds"></canvas></div>
+  </div>
+</section>
+
+<!-- ============================================================ abstract -->
+<section class="container narrow" id="abstract">
+  <h2>Abstract</h2>
+  <p class="abstract">
+    The Strong Platonic Representation Hypothesis suggests that representational convergence in artificial neural networks
+    can be harnessed constructively: embeddings can be translated across models through a universal latent space without
+    paired data. We ask whether an analogous geometry can be recovered across human brains. Using fMRI data from the Natural
+    Scenes Dataset, we propose a self-supervised encoder that learns subject-specific embeddings from brain data alone by
+    exploiting repeated stimulus presentations. We show that these independently learned spaces can be translated across
+    subjects using unsupervised orthogonal rotations, without paired cross-subject samples or intermediate model
+    representations. Synchronizing pairwise rotations into a single shared latent space further improves cross-subject
+    retrieval. These results provide evidence for a shared geometry in learned representations of human visual responses:
+    subject-specific fMRI embeddings can be aligned across individuals within a common coordinate system.
+  </p>
+</section>
+
+<!-- ============================================================ idea -->
+<section class="container" id="idea">
+  <h2>The idea</h2>
+  <div class="two-col">
+    <div>
+      <p>The <strong>Platonic Representation Hypothesis</strong> proposes that AI models trained on different data and
+        objectives converge to a shared geometry of the world. Its <strong>strong version</strong> goes further: that
+        geometry is enough to translate embeddings from one model to another <em>without any paired data</em>.</p>
+      <p>Brains are trained on the world too. If two people see different images, can we still map one person's brain
+        activity onto the other's, using nothing but the geometry of each brain's own responses?</p>
+      <p>Usual approaches to aligning brains need everyone to see the same stimuli, or route activity through the features
+        of an AI model. We use neither.</p>
+    </div>
+    <figure class="icon-fig">
+      <img src="assets/img/platonic.png" alt="The world (a cone and a brain), its image projection, and a human observer whose brain responds to it">
+      <figcaption>A nod to the original Platonic figure: the world, its projection, and the brain that perceives it.</figcaption>
+    </figure>
+  </div>
+  <figure class="wide">
+    <img src="assets/img/concept.png" alt="AI models and human brains are each mapped into a shared space with one rotation each">
+    <figcaption>AI models (top) can be translated through a shared space without paired data. We do the same for human
+      brains (bottom): each subject saw different images, and one unsupervised rotation per subject maps its embeddings
+      into a shared space&nbsp;𝒵.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ method -->
+<section class="container" id="method">
+  <h2>Method</h2>
+  <figure class="wide scroll-x">
+    <img src="assets/img/method.png" alt="Method overview: subject encoder, pairwise translation and shared space">
+  </figure>
+  <div class="cards three">
+    <div class="card step">
+      <span class="step-id">A</span>
+      <h3>Self-supervised subject encoder</h3>
+      <p>Reliability weighting, PCA and multi-view CCA over repeats, refined by an MLP with InfoNCE. The encoder projects
+        each subject's fMRI activity into a low-dimensional embedding space (128-D), learned from that subject's data only.</p>
+    </div>
+    <div class="card step">
+      <span class="step-id">B</span>
+      <h3>Pairwise translation</h3>
+      <p>Unsupervised mini-vec2vec: K-means anchors matched from geometry alone, then iterative orthogonal Procrustes.
+        No paired images are used.</p>
+    </div>
+    <div class="card step">
+      <span class="step-id">C</span>
+      <h3>Shared space</h3>
+      <p>Spectral synchronization of all pairwise rotations gives one rotation R<sub>s</sub> per subject into a common
+        space&nbsp;𝒵.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ data -->
+<section class="container" id="data">
+  <h2>Data</h2>
+  <div class="two-col data-col">
+    <ul class="bullets">
+      <li><strong>Natural Scenes Dataset</strong>: 8 subjects viewing up to 10,000 natural images, each up to 3 times.</li>
+      <li><strong>Training</strong>: each subject's own images only. No training image is shared between subjects.</li>
+      <li><strong>Test</strong>: 515 images seen 3 times by all 8 subjects, used only for evaluation.</li>
+    </ul>
+    <figure>
+      <img src="assets/img/datasplit.png" alt="Disjoint training images per subject and 515 shared test images">
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ results -->
+<section class="container" id="results">
+  <h2>Results</h2>
+
+  <!-- retrieval -->
+  <h3 class="sub">Evaluation: image retrieval</h3>
+  <p>Each test image is a query: find it among 515 candidates using only brain activity. It measures whether responses to
+    the same image are mapped to the same point, across repeats and across subjects.</p>
+  <div class="metrics">
+    <div><strong>Mean Rank&nbsp;↓</strong> rank of the correct image (chance 258)</div>
+    <div><strong>R@1&nbsp;↑</strong> fraction ranked first (chance 0.002)</div>
+  </div>
+  <div class="card explorer">
+    <div class="explorer-tabs" id="ex-tabs"></div>
+    <div class="explorer-row" id="ex-row"></div>
+    <p class="explorer-caption" id="ex-caption"></p>
+  </div>
+
+  <!-- within -->
+  <h3 class="sub">Within-subject retrieval</h3>
+  <p>Are two repeats of the same image in one subject projected to the same point of the embedding space?</p>
+  <div class="card chart-card">
+    <div class="toggle" data-target="within" data-key="metric">
+      <button data-value="R1" class="on">R@1 ↑</button><button data-value="MR">Mean Rank ↓</button>
+    </div>
+    <div id="within-chart" class="chart"></div>
+  </div>
+
+  <!-- cross-subject -->
+  <h3 class="sub">Cross-subject translation</h3>
+  <p>Are the responses of two different subjects to the same image mapped to the same point of the shared space?
+    Hover a cell to see the pair; switch between pairwise rotations and the shared space.</p>
+  <div class="card chart-card">
+    <div class="toolbar">
+      <div class="toggle" data-target="cross" data-key="space">
+        <button data-value="pairwise">Pairwise rotations</button><button data-value="shared" class="on">Shared space 𝒵</button>
+      </div>
+      <div class="toggle" data-target="cross" data-key="metric">
+        <button data-value="R1" class="on">R@1 ↑</button><button data-value="MR">Mean Rank ↓</button>
+      </div>
+    </div>
+    <div class="cross-layout">
+      <div id="cross-chart" class="chart"></div>
+      <div class="cross-summary" id="cross-summary"></div>
+    </div>
+  </div>
+
+  <!-- comparison -->
+  <h3 class="sub">How does it compare?</h3>
+  <p>Cross-subject retrieval averaged over the 56 subject pairs. Without any paired data, our unsupervised alignment beats
+    shared spaces defined by AI models and comes close to supervised alignment that uses paired images.</p>
+  <div class="card chart-card">
+    <div class="toggle" data-target="compare" data-key="metric">
+      <button data-value="R1" class="on">R@1 ↑</button><button data-value="MR">Mean Rank ↓ (log)</button>
+    </div>
+    <div id="compare-chart" class="chart"></div>
+  </div>
+
+  <!-- decoding -->
+  <h3 class="sub">Decoding across brains</h3>
+  <p>Transfer activity across brains: subject s's embeddings, mapped into the shared space, reconstruct subject t's brain
+    activity with t's own decoder, without retraining.</p>
+  <figure class="wide chain">
+    <img src="assets/img/decoding_chain.png" alt="Image, subject s, its space, shared space, decoder of subject t, predicted and measured activity">
+  </figure>
+  <div class="card chart-card">
+    <div id="decoding-chart" class="chart"></div>
+  </div>
+</section>
+
+<!-- ============================================================ conclusions -->
+<section class="container narrow" id="conclusions">
+  <h2>Conclusions</h2>
+  <ul class="bullets">
+    <li><strong>The stable, repeat-consistent part of brain activity</strong> gives embeddings that are highly similar across subjects.</li>
+    <li><strong>One rotation per subject</strong> aligns independently learned spaces into a common space.</li>
+    <li><strong>Aligning all subjects jointly</strong> works better than aligning them pair by pair.</li>
+    <li><strong>Fully unsupervised, from brain activity alone</strong>: no paired images or model features.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ bibtex -->
+<section class="container narrow" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="btn small ghost copy" id="bib-copy">Copy</button>
+<pre id="bib-text">@inproceedings{marcosmanchon2026platonic,
+  title     = {Platonic Representations in the Human Brain:
+               Unsupervised Recovery of Universal Geometry},
+  author    = {Marcos-Manch{\'o}n, Pablo and Jha, Rishi and Fuentemilla, Llu{\'i}s},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026},
+  eprint    = {2605.20496},
+  archivePrefix = {arXiv},
+  url       = {https://openreview.net/forum?id=udfnSh2EHl}
+}</pre>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container narrow">
+    <p>Funded by MICIU/AEI, project PID2022-140426NB-I00, co-funded by ERDF, and the CERCA Programme, Generalitat de Catalunya.</p>
+    <p>Stimuli: Natural Scenes Dataset (Allen et al., 2022), images from MS-COCO.</p>
+  </div>
+</footer>
+
+<div id="tooltip" class="tooltip" role="tooltip"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
