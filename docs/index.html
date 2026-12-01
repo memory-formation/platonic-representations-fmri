@@ -8,6 +8,8 @@
   <meta name="author" content="Pablo Marcos-Manchón, Rishi Jha, Lluís Fuentemilla">
   <meta name="keywords" content="Platonic Representation Hypothesis, fMRI, Natural Scenes Dataset, representational alignment, hyperalignment, shared latent space, unsupervised translation, vec2vec, NeurIPS 2026">
   <meta name="theme-color" content="#1f3b73">
+  <meta name="google-site-verification" content="PhJk7Z71UrmlwEhNqw0y-sXlyuSuX2mq2Ppvw1o-AjU">
+  <link rel="alternate" type="text/markdown" href="index.md" title="Markdown version of this page">
   <link rel="canonical" href="https://memory-formation.github.io/platonic-representations-fmri/">
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -34,18 +36,179 @@
   <meta name="citation_conference_title" content="Advances in Neural Information Processing Systems (NeurIPS)">
   <meta name="citation_pdf_url" content="https://openreview.net/pdf?id=udfnSh2EHl">
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry",
-    "author": [{"@type": "Person", "name": "Pablo Marcos-Manchón"}, {"@type": "Person", "name": "Rishi Jha"}, {"@type": "Person", "name": "Lluís Fuentemilla"}],
-    "datePublished": "2026", "isPartOf": {"@type": "Event", "name": "NeurIPS 2026"}, "url": "https://memory-formation.github.io/platonic-representations-fmri/",
-    "image": "https://memory-formation.github.io/platonic-representations-fmri/assets/img/og-card.png", "description": "Embeddings learned from each human brain alone can be translated across people with one orthogonal rotation per subject, without paired data. NeurIPS 2026.",
-    "sameAs": ["https://openreview.net/forum?id=udfnSh2EHl", "https://arxiv.org/abs/2605.20496", "https://github.com/memory-formation/platonic-representations-fmri"]}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "ScholarlyArticle",
+   "@id": "https://memory-formation.github.io/platonic-representations-fmri/#paper",
+   "headline": "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry",
+   "name": "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry",
+   "abstract": "The Strong Platonic Representation Hypothesis suggests that representational convergence in artificial neural networks can be harnessed constructively: embeddings can be translated across models through a universal latent space without paired data. We ask whether an analogous geometry can be recovered across human brains. Using fMRI data from the Natural Scenes Dataset, we propose a self-supervised encoder that learns subject-specific embeddings from brain data alone by exploiting repeated stimulus presentations. We show that these independently learned spaces can be translated across subjects using unsupervised orthogonal rotations, without paired cross-subject samples or intermediate model representations. Synchronizing pairwise rotations into a single shared latent space further improves cross-subject retrieval. These results provide evidence for a shared geometry in learned representations of human visual responses: subject-specific fMRI embeddings can be aligned across individuals within a common coordinate system.",
+   "description": "Embeddings learned from each human brain alone can be translated across people with one orthogonal rotation per subject, without paired data.",
+   "author": [
+    {
+     "@type": "Person",
+     "name": "Pablo Marcos-Manchón",
+     "url": "https://github.com/pablomm",
+     "affiliation": [
+      {
+       "@type": "Organization",
+       "name": "University of Barcelona",
+       "url": "https://web.ub.edu/"
+      },
+      {
+       "@type": "Organization",
+       "name": "Institute of Neurosciences, University of Barcelona",
+       "url": "https://www.neurociencies.ub.edu/"
+      }
+     ]
+    },
+    {
+     "@type": "Person",
+     "name": "Rishi Jha",
+     "url": "https://rishijha.com/",
+     "affiliation": {
+      "@type": "Organization",
+      "name": "Department of Computer Science, Cornell University",
+      "url": "https://www.cs.cornell.edu/"
+     }
+    },
+    {
+     "@type": "Person",
+     "name": "Lluís Fuentemilla",
+     "url": "https://www.ub.edu/brainvitge/member/fuentemilla_ll/",
+     "affiliation": [
+      {
+       "@type": "Organization",
+       "name": "University of Barcelona",
+       "url": "https://web.ub.edu/"
+      },
+      {
+       "@type": "Organization",
+       "name": "Bellvitge Institute for Biomedical Research (IDIBELL)",
+       "url": "https://idibell.cat/en/"
+      }
+     ]
+    }
+   ],
+   "datePublished": "2026",
+   "inLanguage": "en",
+   "keywords": [
+    "Platonic Representation Hypothesis",
+    "fMRI",
+    "Natural Scenes Dataset",
+    "representational alignment",
+    "hyperalignment",
+    "shared latent space",
+    "unsupervised translation",
+    "orthogonal Procrustes",
+    "vec2vec",
+    "self-supervised learning",
+    "NeurIPS 2026"
+   ],
+   "about": [
+    {
+     "@type": "Thing",
+     "name": "Representational alignment"
+    },
+    {
+     "@type": "Thing",
+     "name": "Functional magnetic resonance imaging"
+    },
+    {
+     "@type": "Thing",
+     "name": "Visual cortex"
+    }
+   ],
+   "isPartOf": {
+    "@type": "PublicationEvent",
+    "name": "NeurIPS 2026",
+    "url": "https://neurips.cc/virtual/2026/loc/sydney/poster/148860"
+   },
+   "url": "https://memory-formation.github.io/platonic-representations-fmri/",
+   "mainEntityOfPage": "https://memory-formation.github.io/platonic-representations-fmri/",
+   "image": "https://memory-formation.github.io/platonic-representations-fmri/assets/img/og-card.png",
+   "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://openreview.net/pdf?id=udfnSh2EHl",
+    "encodingFormat": "application/pdf"
+   },
+   "sameAs": [
+    "https://openreview.net/forum?id=udfnSh2EHl",
+    "https://arxiv.org/abs/2605.20496"
+   ],
+   "isBasedOn": {
+    "@type": "Dataset",
+    "name": "Natural Scenes Dataset (NSD)",
+    "url": "https://naturalscenesdataset.org/",
+    "citation": "Allen et al., Nature Neuroscience 25, 2022, doi:10.1038/s41593-021-00962-x"
+   },
+   "citation": [
+    {
+     "@type": "ScholarlyArticle",
+     "name": "The Platonic Representation Hypothesis",
+     "url": "https://arxiv.org/abs/2405.07987"
+    },
+    {
+     "@type": "ScholarlyArticle",
+     "name": "Harnessing the Universal Geometry of Embeddings",
+     "url": "https://arxiv.org/abs/2505.12540"
+    },
+    {
+     "@type": "ScholarlyArticle",
+     "name": "A common, high-dimensional model of the representational space in human ventral temporal cortex",
+     "url": "https://doi.org/10.1016/j.neuron.2011.08.026"
+    },
+    {
+     "@type": "ScholarlyArticle",
+     "name": "mini-vec2vec: Scaling universal geometry alignment with linear transformations",
+     "url": "https://arxiv.org/abs/2510.02348"
+    }
+   ],
+   "funder": {
+    "@type": "Organization",
+    "name": "MICIU/AEI",
+    "description": "Projects PID2022-140426NB-I00 and PID2025-170225NB-I00, co-funded by ERDF; CERCA Programme, Generalitat de Catalunya"
+   },
+   "associatedMedia": {
+    "@type": "MediaObject",
+    "name": "Poster (PDF)",
+    "contentUrl": "https://memory-formation.github.io/platonic-representations-fmri/assets/poster.pdf",
+    "encodingFormat": "application/pdf"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://memory-formation.github.io/platonic-representations-fmri/#code",
+   "name": "platonic-representations-fmri",
+   "codeRepository": "https://github.com/memory-formation/platonic-representations-fmri",
+   "programmingLanguage": "Python",
+   "description": "Code for 'Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry' (NeurIPS 2026).",
+   "isPartOf": {
+    "@id": "https://memory-formation.github.io/platonic-representations-fmri/#paper"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://memory-formation.github.io/platonic-representations-fmri/",
+   "url": "https://memory-formation.github.io/platonic-representations-fmri/",
+   "name": "Platonic Representations in the Human Brain · project page",
+   "inLanguage": "en",
+   "mainEntity": {
+    "@id": "https://memory-formation.github.io/platonic-representations-fmri/#paper"
+   },
+   "primaryImageOfPage": "https://memory-formation.github.io/platonic-representations-fmri/assets/img/og-card.png"
+  }
+ ]
+}
   </script>
   <link rel="icon" href="assets/img/platonic.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/style.css?v=25">
+  <link rel="stylesheet" href="assets/css/style.css?v=26">
 </head>
 <body>
 
@@ -114,15 +277,15 @@
 
     <div class="hiw-flow-wrap"><div class="hiw-flow">
       <div class="hiw-col hiw-img">
-        <img id="hiw-image" alt="">
+        <img id="hiw-image" alt="" loading="lazy" decoding="async">
         <p id="hiw-caption" class="hiw-cap"></p>
       </div>
       <div class="hiw-arrows" aria-hidden="true"><span>→</span><span>→</span></div>
       <div class="hiw-col hiw-brains">
         <span class="hiw-step">2 · Brain activity</span>
-        <div class="hiw-row a"><span class="who" id="hiw-na"></span><img id="hiw-fa" alt="cortical flatmap, first subject"></div>
-        <div class="hiw-row b"><span class="who" id="hiw-nb"></span><img id="hiw-fb" alt="cortical flatmap, second subject"></div>
-        <img class="hiw-cbar" src="assets/hiw/flatmaps/colorbar.png" alt="colour scale: z-scored response from -2.5 to 2.5">
+        <div class="hiw-row a"><span class="who" id="hiw-na"></span><img id="hiw-fa" alt="cortical flatmap, first subject" loading="lazy" decoding="async"></div>
+        <div class="hiw-row b"><span class="who" id="hiw-nb"></span><img id="hiw-fb" alt="cortical flatmap, second subject" loading="lazy" decoding="async"></div>
+        <img class="hiw-cbar" src="assets/hiw/flatmaps/colorbar.png" alt="colour scale: z-scored response from -2.5 to 2.5" loading="lazy" decoding="async">
       </div>
       <div class="hiw-arrows" aria-hidden="true"><span>→</span><span>→</span></div>
       <div class="hiw-col hiw-enc">
@@ -226,7 +389,7 @@
         activity through the features of an AI model. We use neither.</p>
     </div>
     <figure class="icon-fig">
-      <img src="assets/img/platonic.png" alt="The world (a cone and a brain), its image projection, and a human observer whose brain responds to it">
+      <img src="assets/img/platonic.png" alt="The world (a cone and a brain), its image projection, and a human observer whose brain responds to it" loading="lazy" decoding="async">
       <figcaption>A nod to the original Platonic figure <a class="cite" href="#ref-1">[1]</a>: the world, its projection, and the brain that perceives it.</figcaption>
     </figure>
   </div>
@@ -241,7 +404,7 @@
   <h2>Problem setup</h2>
   <div class="setup">
     <figure>
-      <img src="assets/img/concept.svg" alt="AI models and human brains are each mapped into a shared space with one rotation each">
+      <img src="assets/img/concept.svg" alt="AI models and human brains are each mapped into a shared space with one rotation each" loading="lazy" decoding="async">
     </figure>
     <div class="setup-text">
       <p><strong>Subjects.</strong> Each subject <i>s</i> sees its own set of images; no training image is shared between
@@ -261,7 +424,7 @@
   <h2>Data</h2>
   <div class="data-row">
     <figure class="nsd-task">
-      <img src="assets/img/nsd_task.jpg" alt="NSD task: natural images shown for 3 s with 1 s gaps; subjects report whether they have seen each image before">
+      <img src="assets/img/nsd_task.jpg" alt="NSD task: natural images shown for 3 s with 1 s gaps; subjects report whether they have seen each image before" loading="lazy" decoding="async">
       <figcaption>Adapted from the NSD paper <a class="cite" href="#ref-4">[4]</a>.</figcaption>
     </figure>
     <div class="data-text">
@@ -289,7 +452,7 @@
       </ul>
     </div>
     <figure class="split-fig">
-      <img src="assets/img/datasplit.png" alt="Disjoint training images per subject and 515 shared test images">
+      <img src="assets/img/datasplit.png" alt="Disjoint training images per subject and 515 shared test images" loading="lazy" decoding="async">
     </figure>
   </div>
 </section>
@@ -298,7 +461,7 @@
 <section class="container" id="method">
   <h2>Method</h2>
   <figure class="wide scroll-x">
-    <img src="assets/img/method.svg" alt="Method overview: subject encoder, pairwise translation and shared space">
+    <img src="assets/img/method.svg" alt="Method overview: subject encoder, pairwise translation and shared space" loading="lazy" decoding="async">
   </figure>
   <div class="cards three stage-cards">
     <div class="card step stage-card" role="button" tabindex="0" data-panel="panel-a" aria-expanded="false" aria-controls="panel-a">
@@ -705,24 +868,24 @@
   <div class="container footer-row">
     <p>Funded by MICIU/AEI, projects PID2022-140426NB-I00 and PID2025-170225NB-I00,<br>
       co-funded by ERDF, and the CERCA Programme, Generalitat de Catalunya.</p>
-    <img class="funder-logo" src="assets/img/miciu-aei.png" alt="Ministerio de Ciencia, Innovación y Universidades; Agencia Estatal de Investigación">
+    <img class="funder-logo" src="assets/img/miciu-aei.png" alt="Ministerio de Ciencia, Innovación y Universidades; Agencia Estatal de Investigación" loading="lazy" decoding="async">
   </div>
 </footer>
 
 <div id="tooltip" class="tooltip" role="tooltip"></div>
-<script src="assets/js/data.js?v=25"></script>
-<script src="assets/hiw/hiw.js?v=25"></script>
-<script src="assets/js/main.js?v=25"></script>
-<script src="assets/js/hiw.js?v=25"></script>
-<script src="assets/js/method.js?v=25"></script>
-<script src="assets/js/extra.js?v=25"></script>
-<script src="assets/p2/p2.js?v=25"></script>
-<script src="assets/p3/p3.js?v=25"></script>
-<script src="assets/p4/p4.js?v=25"></script>
-<script src="assets/js/p2view.js?v=25"></script>
-<script src="assets/method/method_data.js?v=25"></script>
-<script src="assets/js/mview.js?v=25"></script>
-<script src="assets/js/toc.js?v=25"></script>
+<script src="assets/js/data.js?v=26"></script>
+<script src="assets/hiw/hiw.js?v=26"></script>
+<script src="assets/js/main.js?v=26"></script>
+<script src="assets/js/hiw.js?v=26"></script>
+<script src="assets/js/method.js?v=26"></script>
+<script src="assets/js/extra.js?v=26"></script>
+<script src="assets/p2/p2.js?v=26"></script>
+<script src="assets/p3/p3.js?v=26"></script>
+<script src="assets/p4/p4.js?v=26"></script>
+<script src="assets/js/p2view.js?v=26"></script>
+<script src="assets/method/method_data.js?v=26"></script>
+<script src="assets/js/mview.js?v=26"></script>
+<script src="assets/js/toc.js?v=26"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>

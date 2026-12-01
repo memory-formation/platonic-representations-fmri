@@ -206,14 +206,14 @@
       });
       if (best !== hov) { hov = best; draw(); }
       if (best < 0) { hideTip(); return; }
-      showTip(e, `<img src="${thumb(img[best])}" alt="">${CATS[cat[best]].name}`);
+      showTip(e, `<img loading="lazy" src="${thumb(img[best])}" alt="">${CATS[cat[best]].name}`);
     });
     cv.addEventListener("pointerup", () => { drag = null; });
     cv.addEventListener("pointerleave", () => { hov = -1; hideTip(); draw(); });
     // category legend with example images
     const leg = document.getElementById("demo-legend");
     if (leg) leg.innerHTML = CATS.map((c) => `<div class="cat"><span class="dot" style="background:${c.col}"></span>` +
-      `<span class="nm">${c.name}</span>${c.imgs.slice(0, 3).map((id) => `<img src="${thumb(id)}" alt="">`).join("")}</div>`).join("");
+      `<span class="nm">${c.name}</span>${c.imgs.slice(0, 3).map((id) => `<img loading="lazy" src="${thumb(id)}" alt="">`).join("")}</div>`).join("");
     window.addEventListener("resize", resize);
     generate(); resize();
     // play once when the demo first scrolls into view
@@ -230,9 +230,9 @@
     function show(k) {
       const [s, t, label, rank, col] = D.examples[k];
       tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
-      let h = `<div class="cell query"><img src="assets/img/examples/ex-${String(k * 7).padStart(3, "0")}.jpg" alt="query image"><div>Query (${s})</div></div><div class="arrow">→</div>`;
+      let h = `<div class="cell query"><img loading="lazy" src="assets/img/examples/ex-${String(k * 7).padStart(3, "0")}.jpg" alt="query image"><div>Query (${s})</div></div><div class="arrow">→</div>`;
       for (let j = 1; j <= 6; j++) {
-        h += `<div class="cell${col === j ? " correct" : ""}"><img src="assets/img/examples/ex-${String(k * 7 + j).padStart(3, "0")}.jpg" alt="retrieved image ${j}"><div>Top-${j}</div></div>`;
+        h += `<div class="cell${col === j ? " correct" : ""}"><img loading="lazy" src="assets/img/examples/ex-${String(k * 7 + j).padStart(3, "0")}.jpg" alt="retrieved image ${j}"><div>Top-${j}</div></div>`;
       }
       row.innerHTML = h;
       cap.innerHTML = `<strong style="color:${COL[label]}">${label}</strong> · query seen by ${s}, candidates from ${t} (515 images). ` +

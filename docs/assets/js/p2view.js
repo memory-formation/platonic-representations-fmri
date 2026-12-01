@@ -116,7 +116,7 @@
     const subj = $("axes-subjects");
     for (let s = 1; s <= 8; s++) subj.insertAdjacentHTML("beforeend", `<figure><img id="axes-S${s}" alt="S${s}"><figcaption>S${s}</figcaption></figure>`);
     function strip(hostId, ids) {
-      $(hostId).innerHTML = ids.slice(0, 8).map((id) => `<img src="${thumb(id)}" alt="" data-id="${id}">`).join("");
+      $(hostId).innerHTML = ids.slice(0, 8).map((id) => `<img loading="lazy" src="${thumb(id)}" alt="" data-id="${id}">`).join("");
     }
     function show(k) {
       cur = k;
@@ -199,7 +199,7 @@
         <div class="wi-space"><span class="tag-sm">Shared space 𝒵</span><svg id="wi-cloud" viewBox="-1.12 -1.12 2.24 2.24"></svg></div>
       </div>
       <img class="wi-cbar" src="assets/p2/within/colorbar.png" alt="colour scale: z-scored single-trial response">`;
-    chips($("wi-thumbs"), EX.map((e) => [e.nsdId, `<img src="assets/hiw/img_${e.nsdId}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
+    chips($("wi-thumbs"), EX.map((e) => [e.nsdId, `<img loading="lazy" src="assets/hiw/img_${e.nsdId}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
     $("wi-subj").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       $("wi-subj").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -209,7 +209,7 @@
     function draw() {
       $("wi-image").src = `assets/hiw/img_${st.id}.jpg`;
       const info = P.within[`${st.s}_${st.id}`] || [];
-      $("wi-maps").innerHTML = info.map((r, k) => `<figure><img src="assets/p2/within/${st.s}_${st.id}_rep${r.rep}.webp" alt="single-trial map, repeat ${r.rep}">
+      $("wi-maps").innerHTML = info.map((r, k) => `<figure><img loading="lazy" src="assets/p2/within/${st.s}_${st.id}_rep${r.rep}.webp" alt="single-trial map, repeat ${r.rep}">
         <figcaption><span class="dot" style="background:${REP[k]}"></span><b>rep ${r.rep}</b> · session ${r.session}, trial ${r.trial_in_session}</figcaption></figure>`).join("");
       const svg = $("wi-cloud"); svg.innerHTML = "";
       H.shared[st.s].forEach((p) => { const [x, y] = sc(p); el("circle", { cx: x, cy: y, r: 0.018, fill: "#9aa3b2", "fill-opacity": 0.45 }, svg); });
@@ -290,7 +290,7 @@
       <svg id="cx-svg" viewBox="-1.12 -1.12 2.24 2.24"></svg>`;
     const COL = ["#5b8f3a", "#c08a1e", "#3d6ab3", "#7b5ea7"];
     const ids = [...new Set(P.cross.map((r) => r.id))];
-    $("cx-legend").innerHTML = ids.map((id, k) => `<span><img src="assets/hiw/img_${id}.jpg" alt="" style="border-color:${COL[k]}"></span>`).join("");
+    $("cx-legend").innerHTML = ids.map((id, k) => `<span><img loading="lazy" src="assets/hiw/img_${id}.jpg" alt="" style="border-color:${COL[k]}"></span>`).join("");
     const svg = $("cx-svg");
     el("circle", { cx: 0, cy: 0, r: 1.08, fill: C.greenLight, "fill-opacity": 0.55, stroke: C.green, "stroke-width": 0.012 }, svg);
     H.shared.S1.forEach((p) => { const [x, y] = sc(p); el("circle", { cx: x, cy: y, r: 0.012, fill: "#9aa3b2", "fill-opacity": 0.35 }, svg); });
@@ -304,7 +304,7 @@
     const dots = P.cross.filter((q) => q.stage === "after").map((q) => {
       const c = el("circle", { r: 0.045, fill: COL[ids.indexOf(q.id)], stroke: "#fff", "stroke-width": 0.012 }, lay);
       const t = el("text", { "font-size": 0.065, fill: C.ink2, "text-anchor": "middle", "pointer-events": "none" }, lay, `S${q.s}`);
-      c.addEventListener("mousemove", (e) => showTip(e, `<img src="${thumb(q.id)}" alt="">S${q.s}`));
+      c.addEventListener("mousemove", (e) => showTip(e, `<img loading="lazy" src="${thumb(q.id)}" alt="">S${q.s}`));
       c.addEventListener("mouseleave", hideTip);
       return { q, c, t };
     });
@@ -358,11 +358,11 @@
         Choosing the same subject as source and target gives the within-subject prediction.</p>
       <p class="rc-sub">How well each vertex is predicted for target S1 (Pearson r over the 515 test images)</p>
       <div class="rc-grid two">
-        <figure><img src="assets/p2/recon/r_within.webp" alt=""><figcaption>S1's decoder, S1's embeddings</figcaption></figure>
-        <figure><img src="assets/p2/recon/r_cross.webp" alt=""><figcaption>S1's decoder, other subjects' embeddings (mean of 7)</figcaption></figure>
+        <figure><img loading="lazy" src="assets/p2/recon/r_within.webp" alt=""><figcaption>S1's decoder, S1's embeddings</figcaption></figure>
+        <figure><img loading="lazy" src="assets/p2/recon/r_cross.webp" alt=""><figcaption>S1's decoder, other subjects' embeddings (mean of 7)</figcaption></figure>
       </div>
       <img class="rc-cbar" src="assets/p2/recon/colorbar_r.png" alt="colour scale for r">`;
-    chips($("rc-thumbs"), Q.examples.map((id) => [id, `<img src="assets/hiw/img_${id}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
+    chips($("rc-thumbs"), Q.examples.map((id) => [id, `<img loading="lazy" src="assets/hiw/img_${id}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
     [["rc-src", "src"], ["rc-tgt", "tgt"]].forEach(([id, key]) => $(id).addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -406,7 +406,7 @@
       </div>
       <div class="dc-legend"><span><b>stable part</b>: projection onto the 128 embedding dimensions</span>
         <span><b>residual</b>: everything the encoder ignores</span><span><b>trial</b>: the measured single-trial map</span></div>`;
-    chips($("dc-thumbs"), EX.map((e) => [e.nsdId, `<img src="assets/hiw/img_${e.nsdId}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
+    chips($("dc-thumbs"), EX.map((e) => [e.nsdId, `<img loading="lazy" src="assets/hiw/img_${e.nsdId}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
     $("dc-subj").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       $("dc-subj").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
@@ -418,9 +418,9 @@
       const info = P.within[`${st.s}_${st.id}`] || [];
       $("dc-rows").innerHTML = info.map((r, k) => `
         <div class="dc-row"><span class="dc-rep"><span class="dot" style="background:${REP[k]}"></span>rep ${r.rep}</span>
-          <figure><img src="assets/p3/decomp/${st.s}_${st.id}_rep${r.rep}_stable.webp" alt="stable part"><figcaption>stable</figcaption></figure><b class="op">+</b>
-          <figure><img src="assets/p3/decomp/${st.s}_${st.id}_rep${r.rep}_residual.webp" alt="residual"><figcaption>residual</figcaption></figure><b class="op">=</b>
-          <figure><img src="assets/p2/within/${st.s}_${st.id}_rep${r.rep}.webp" alt=""><figcaption>trial · session ${r.session}</figcaption></figure></div>`).join("");
+          <figure><img loading="lazy" src="assets/p3/decomp/${st.s}_${st.id}_rep${r.rep}_stable.webp" alt="stable part"><figcaption>stable</figcaption></figure><b class="op">+</b>
+          <figure><img loading="lazy" src="assets/p3/decomp/${st.s}_${st.id}_rep${r.rep}_residual.webp" alt="residual"><figcaption>residual</figcaption></figure><b class="op">=</b>
+          <figure><img loading="lazy" src="assets/p2/within/${st.s}_${st.id}_rep${r.rep}.webp" alt=""><figcaption>trial · session ${r.session}</figcaption></figure></div>`).join("");
       const svg = $("dc-cloud"); svg.innerHTML = "";
       H.shared[st.s].forEach((p) => { const [x, y] = sc(p); el("circle", { cx: x, cy: y, r: 0.02, fill: "#9aa3b2", "fill-opacity": 0.45 }, svg); });
       (P.reps[st.s][String(st.id)] || []).map(sc).forEach(([x, y], k) => el("circle", { cx: x, cy: y, r: 0.08, fill: REP[k], stroke: "#fff", "stroke-width": 0.015 }, svg));

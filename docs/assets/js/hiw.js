@@ -17,7 +17,7 @@
     const b = document.createElement("button");
     b.dataset.id = e.nsdId;
     b.title = e.caption;
-    b.innerHTML = `<img src="assets/hiw/img_${e.nsdId}.jpg" alt="${e.caption}">`;
+    b.innerHTML = `<img loading="lazy" src="assets/hiw/img_${e.nsdId}.jpg" alt="${e.caption}">`;
     b.addEventListener("click", () => { st.img = e.nsdId; update(); });
     thumbs.appendChild(b);
   });
@@ -149,7 +149,7 @@
       }));
       if (best !== st.hover) { st.hover = best; markAll(); }
       if (best === null) { tip.style.opacity = 0; return; }
-      tip.innerHTML = `<img src="assets/hiw/thumbs/${best}.jpg" alt="">NSD image ${best}`;
+      tip.innerHTML = `<img loading="lazy" src="assets/hiw/thumbs/${best}.jpg" alt="">NSD image ${best}`;
       tip.style.opacity = 1;
       tip.style.left = Math.min(e.clientX + 14, innerWidth - 130) + "px";
       tip.style.top = Math.min(e.clientY + 14, innerHeight - 140) + "px";
