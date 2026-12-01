@@ -584,3 +584,7 @@ html, body { overflow-x: hidden; }
 .bases-desc { font-size: 0.88rem !important; }
 @media (max-width: 860px) { .bases-row { grid-template-columns: 1fr; } #fig-bases { overflow-x: auto; } #fig-bases svg { min-width: 520px; } }
 #fig-icp .mw-slider input { width: 110px; }
+.footer-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: left; }
+.footer-row p { margin: 0; }
+.funder-logo { height: 48px; width: auto; flex: none; }
+@media (max-width: 700px) { .footer-row { flex-direction: column; text-align: center; } }
