@@ -588,10 +588,8 @@ html, body { overflow-x: hidden; }
 .footer-row p { margin: 0; }
 .funder-logo { height: 48px; width: auto; flex: none; }
 @media (max-width: 700px) { .footer-row { flex-direction: column; text-align: center; } }
-#axes-basis { flex-wrap: wrap; border-radius: 14px; }
-#axes-basis button { border-left: 1px solid #c9ced8; margin-left: -1px; }
 .bases-pick { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; }
-#bases-sel { font: inherit; font-size: 0.9rem; padding: 4px 8px; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; color: var(--ink); }
+#bases-sel, #axes-basis { font: inherit; font-size: 0.9rem; padding: 4px 8px; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; color: var(--ink); }
 .rc-target { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 #rc-mode { font: inherit; font-size: 0.9rem; padding: 4px 8px; border: 1px solid #c9ced8; border-radius: 6px; background: #fff; }
 .rc-grid.three { grid-template-columns: repeat(3, 1fr); }
