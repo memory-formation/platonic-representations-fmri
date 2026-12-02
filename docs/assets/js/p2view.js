@@ -49,7 +49,7 @@
     if (!host) return;
     host.innerHTML = `
       <div class="axes-basis"><span class="hint-sm">Global basis</span>
-        <div class="toggle small" id="axes-basis"><button data-v="ordered">Most consistent</button><button data-v="pca">PCA</button><button data-v="varimax" class="on">Varimax</button><button data-v="hybrid">Hybrid</button></div>
+        <div class="toggle small" id="axes-basis"><button data-v="ordered">Cross-subject consistency (CCA)</button><button data-v="pca">PCA</button><button data-v="varimax" class="on">Varimax</button><button data-v="hybrid">Hybrid</button><button data-v="ica_skew">One-sided ICA</button><button data-v="idio">Individual differences</button></div>
         <span class="hint-sm" id="axes-basis-note"></span></div>
       <div class="axes-chips" id="axes-chips"></div>
       <div class="axes-main">
@@ -67,18 +67,21 @@
     // global bases: varimax from batch 2, the others from batch 4 (same space, same template)
     const BASES = { varimax: { axes: P.axes, dir: "assets/p2/axes" } };
     if (window.P4) ["pca", "hybrid", "ordered"].forEach((b) => { if (P4[b]) BASES[b] = { axes: P4[b], dir: `assets/p4/axes_${b}` }; });
+    if (window.P5) ["ica_skew", "idio"].forEach((b) => { if (P5[b]) BASES[b] = { axes: P5[b], dir: `assets/p5/axes_${b}` }; });
     const NOTE = {
       pca: "axes ordered by variance: broad contrasts, often two categories at once",
       varimax: "each image loads on few axes: sparse, category-like axes",
       hybrid: "varimax + the same cortical map in every subject (nearly the same axes as varimax)",
       ordered: "axes ordered by how similar their cortical map is across subjects",
+      ica_skew: "one-sided axes: a few images drive each axis strongly (detectors)",
+      idio: "directions where each subject's map departs reliably from the group: compare the subject maps",
     };
     $("axes-basis").querySelectorAll("button").forEach((b) => { if (!BASES[b.dataset.v]) b.disabled = true; });
     let basis = "varimax", cur = 1;
     const axList = () => BASES[basis].axes;
     // the "Different global bases" block above shares this selection
     const BINFO = {
-      ordered: { name: "Most consistent", angle: 10,
+      ordered: { name: "Cross-subject consistency (CCA)", angle: 10,
         tex: String.raw`R^*=\arg\max_R\sum_k w_k\,c_k(R)`,
         desc: "c_k is the mean correlation between the cortical maps of axis k in every pair of subjects; decreasing weights w_k put the most consistent axes first." },
       pca: { name: "PCA", angle: 32,
@@ -86,14 +89,20 @@
         desc: "Axes ordered by the variance of the image scores: broad contrasts first." },
       varimax: { name: "Varimax", angle: 55,
         tex: String.raw`R^*=\arg\max_R\sum_k\operatorname{Var}_i\big(s_{ik}^2\big),\quad S=\bar Z R`,
-        desc: "Each image scores high on few axes, so axes become sparse and category-like." },
+        desc: "Each image scores high on few axes, so axes become sparse and category-like (on whitened scores this is the same as kurtosis-maximising ICA)." },
       hybrid: { name: "Hybrid", angle: 62,
         tex: String.raw`R^*=\arg\max_R\ \mathrm{varimax}(\bar Z R)+\lambda\sum_k c_k(R)`,
         desc: "Varimax plus the requirement that each axis has the same cortical map in every subject (c_k as above, λ = 1)." },
+      ica_skew: { name: "One-sided ICA", angle: 18,
+        tex: String.raw`R^*=\arg\max_R\sum_k\big|\,\mathbb{E}_i\big[(s_i^\top r_k)^3\big]\big|`,
+        desc: "Maximises the skewness of each axis: a long positive tail, so each axis behaves like a detector that a few images switch on strongly." },
+      idio: { name: "Individual differences", angle: 78,
+        tex: String.raw`Q\,r_k=\mu_k\,W\,r_k`,
+        desc: "Q is the covariance, across two halves of the images, of each subject's deviation from the group map; W the total map covariance. Axes come first where subjects differ reliably: here the subject maps, not the group map, are the point." },
     };
     const sel = $("bases-sel");
-    if (sel) sel.innerHTML = ["ordered", "pca", "varimax", "hybrid"].map((b) => `<button data-v="${b}">${BINFO[b].name}</button>`).join("");
-    if (sel) sel.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && BASES[b.dataset.v]) setBasis(b.dataset.v); });
+    if (sel) sel.innerHTML = ["ordered", "pca", "varimax", "hybrid", "ica_skew", "idio"].filter((b) => BASES[b]).map((b) => `<option value="${b}">${BINFO[b].name}</option>`).join("");
+    if (sel) sel.addEventListener("change", () => { if (BASES[sel.value]) setBasis(sel.value); });
     function renderEq(b) {
       const host = $("bases-eq"); if (!host) return;
       if (window.katex) katex.render(BINFO[b].tex, host, { displayMode: true, throwOnError: false });
@@ -103,7 +112,7 @@
     }
     function setBasis(b) {
       basis = b;
-      if (sel) sel.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === b));
+      if (sel) sel.value = b;
       renderEq(b);
       $("axes-basis").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === b));
       $("axes-basis-note").textContent = NOTE[b];
@@ -174,11 +183,11 @@
         const a = (deg + off) * Math.PI / 180;
         el("line", { x1: B[0], y1: B[1], x2: B[0] + 52 * Math.cos(a), y2: B[1] - 52 * Math.sin(a), stroke: COLS[i], "stroke-width": 2.4, "marker-end": "url(#bh)" }, axG);
       });
-      const cur = document.querySelector("#bases-sel .on");
-      lab.textContent = cur ? cur.textContent : "";
+      const cur = document.getElementById("bases-sel");
+      lab.textContent = cur && cur.selectedOptions[0] ? cur.selectedOptions[0].textContent : "";
     };
-    const on = document.querySelector("#bases-sel .on");
-    if (on) on.click();
+    const cur = document.getElementById("bases-sel");
+    if (cur) cur.dispatchEvent(new Event("change"));
   })();
 
   // ------------------------------------------------------------------ 2. within-subject repeats

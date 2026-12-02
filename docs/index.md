@@ -132,7 +132,7 @@ of the block matrix of all pairwise rotations give one block per subject, projec
 Asking for f(xᵢ) ≈ f(xⱼ) across repeats removes what changes from one viewing to the next (attention, drift, scanner noise)
 and keeps the stable, stimulus-driven part. After alignment, each direction of 𝒵 means the same thing in every subject. Any
 further global rotation keeps the alignment but changes which directions are called axes; the page compares four bases
-(most consistent across subjects, PCA, varimax, and a varimax–consistency hybrid). Each axis is read through its cortical
+(cross-subject consistency (CCA), PCA, varimax, a varimax–consistency hybrid, one-sided ICA and individual differences). Each axis is read through its cortical
 pattern (Haufe projection, a_k = cov(X, z_k)/var(z_k)) and the images that score highest and lowest on it: without labels,
 axes such as food, close-up faces, large animals, airplanes, landscapes or indoor rooms emerge, with consistent cortical
 maps across the eight subjects.
