@@ -208,7 +208,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/style.css?v=29">
+  <link rel="stylesheet" href="assets/css/style.css?v=30">
 </head>
 <body>
 
@@ -430,13 +430,13 @@
     <div class="data-text">
       <h3>Natural Scenes Dataset <a class="cite" href="#ref-4">[4]</a></h3>
       <ul class="bullets">
-        <li><strong>7T fMRI</strong> of 8 subjects, each viewing up to 10,000 natural images from MS-COCO, each image up to 3 times,
+        <li><strong>7T fMRI</strong> of 8 subjects, each viewing up to 10,000 natural images from MS-COCO <a class="cite" href="#ref-6">[6]</a>, each image up to 3 times,
           across 30–40 sessions.</li>
         <li><strong>Task</strong>: continuous recognition, "Have you seen this image before?". Each image is shown for 3&nbsp;s,
           followed by 1&nbsp;s of rest.</li>
         <li><strong>Brain data</strong>: single-trial responses (betas). The paper uses volumetric betas within
           <em>nsdgeneral</em>, the NSD region covering visual cortex; the interactive figures above use the full cortical
-          surface (fsaverage).</li>
+          surface (fsaverage <a class="cite" href="#ref-7">[7]</a>).</li>
       </ul>
     </div>
   </div>
@@ -474,7 +474,7 @@
     <div class="card step stage-card" role="button" tabindex="0" data-panel="panel-b" aria-expanded="false" aria-controls="panel-b">
       <span class="step-id">B</span>
       <h3>Pairwise translation</h3>
-      <p>Finds the rotation between two subjects' spaces from their geometry alone, with mini-vec2vec <span class="cite">[5]</span>.
+      <p>Finds the rotation between two subjects' spaces from their geometry alone, with mini-vec2vec <a class="cite" href="#ref-5">[5]</a>.
         No paired images are used.</p>
       <span class="stage-hint">Click to explore this stage ↓</span>
     </div>
@@ -522,7 +522,7 @@
       <div class="mcca-diagram"><div id="fig-mcca" class="diagram"></div></div>
       <div class="mcca-row">
         <div class="stage-text">
-          <p>Multi-view CCA finds, for each repeat \(i\), a projection \(U_i\) such that the projected repeats correlate as
+          <p>Multi-view CCA <a class="cite" href="#ref-8">[8]</a><a class="cite" href="#ref-9">[9]</a> finds, for each repeat \(i\), a projection \(U_i\) such that the projected repeats correlate as
             much as possible: only what is common to all repeats survives.</p>
           $$\max_{\{U_i\}}\;\sum_{i&lt;j}\rho\big(Y_iU_i,\;Y_jU_j\big)$$
           <p>The projections are averaged into one target and distilled into one linear map (ridge):</p>
@@ -541,7 +541,7 @@
         <h4>4 · Nonlinear refinement (InfoNCE)</h4>
         <p>A small MLP \(g_\theta\) adds a residual correction to the frozen linear embedding:</p>
         $$Z=Z_{\text{lin}}+\alpha\,g_\theta(Z_{\text{lin}})$$
-        <p>It is trained contrastively: each repeat must recognise the other repeats of its image (positives) among the
+        <p>It is trained contrastively (InfoNCE <a class="cite" href="#ref-10">[10]</a>): each repeat must recognise the other repeats of its image (positives) among the
           other images of the batch (negatives),</p>
         $$\mathcal L_{\text{InfoNCE}}=-\frac1n\sum_{k}\log\frac{e^{\mathrm{sim}(z_{ik},z_{jk})/\tau}}{\sum_{l}e^{\mathrm{sim}(z_{ik},z_{jl})/\tau}}$$
         <p>plus a cosine pull \(\mathcal L_{\text{pull}}=1-\mathrm{sim}(Z_i,Z_j)\) that draws repeats together.</p>
@@ -563,7 +563,7 @@
     <h3 class="panel-title">B · Pairwise translation</h3>
     <p class="panel-lead">Two subjects saw different images, so their embeddings \(Z^{(s)}\) and \(Z^{(t)}\) have no paired
       rows. We look for an orthogonal map \(R_{s\to t}\in\mathcal O(d)\) with \(Z^{(s)}R_{s\to t}\approx Z^{(t)}\), using
-      mini-vec2vec <span class="cite">[5]</span>. Repeats are first averaged, giving one embedding per image.</p>
+      mini-vec2vec <a class="cite" href="#ref-5">[5]</a>. Repeats are first averaged, giving one embedding per image.</p>
 
     <div class="stage-row stack" id="pair-anchors">
       <div class="stage-fig"><div id="fig-anchors" class="diagram"></div></div>
@@ -573,7 +573,7 @@
           other: the matching \(\pi\) that best aligns the two centroid similarity matrices (a quadratic assignment problem),</p>
         $$\pi^*=\arg\max_{\pi}\sum_{a,b}S^{(s)}_{ab}\,S^{(t)}_{\pi(a)\pi(b)}$$
         <p>Each embedding is then paired with the average of its nearest neighbours in the other space, measured relative to
-          these anchors, and a first rotation is fitted by orthogonal Procrustes:</p>
+          these anchors, and a first rotation is fitted by orthogonal Procrustes <a class="cite" href="#ref-11">[11]</a>:</p>
         $$R^{(0)}=\arg\min_{R\in\mathcal O(d)}\|Z^{(s)}R-\tilde Z^{(t)}\|_F^2=UV^\top,\quad U\Sigma V^\top=Z^{(s)\top}\tilde Z^{(t)}$$
       </div>
     </div>
@@ -582,7 +582,7 @@
       <div class="stage-fig"><div id="fig-icp" class="mw"></div></div>
       <div class="stage-text">
         <h4>2 · Iterative refinement</h4>
-        <p>Like Iterative Closest Point: rotate the source, match each point to its nearest target neighbour, re-fit
+        <p>Like Iterative Closest Point <a class="cite" href="#ref-12">[12]</a>: rotate the source, match each point to its nearest target neighbour, re-fit
           Procrustes \(\hat R^{(k)}\), and take a damped step back onto the rotations:</p>
         $$R^{(k+1)}=\mathrm{Proj}_{\mathcal O(d)}\big((1-\beta)R^{(k)}+\beta\hat R^{(k)}\big)$$
         <p>\(\mathrm{Proj}_{\mathcal O(d)}(M)=UV^\top\) for \(M=U\Sigma V^\top\): the closest orthogonal matrix.</p>
@@ -610,7 +610,7 @@
     <h3 class="panel-title">C · Shared space</h3>
     <p class="panel-lead">56 pairwise rotations are redundant and each carries its own error. We look for one rotation
       \(R_s\) per subject that explains all of them at once, \(R_{s\to t}\approx R_sR_t^\top\): an orthogonal
-      synchronization problem.</p>
+      synchronization problem <a class="cite" href="#ref-13">[13]</a><a class="cite" href="#ref-14">[14]</a>.</p>
 
     <div class="stage-row" id="sync-graph">
       <div class="stage-fig"><div id="fig-sync" class="diagram"></div><div id="fig-eigs" class="mw"></div></div>
@@ -655,12 +655,12 @@
     <h4>Shared dimensions, shared cortex</h4>
     <p>After alignment, each direction of 𝒵 means the same thing in every subject. But any rotation of 𝒵 is an equally
       valid set of axes, so we choose one with a criterion: <strong>PCA</strong> orders axes by variance,
-      <strong>varimax</strong> makes each image load on few axes (sparse, category-like axes), a <strong>hybrid</strong>
+      <strong>varimax</strong> <a class="cite" href="#ref-16">[16]</a> makes each image load on few axes (sparse, category-like axes), a <strong>hybrid</strong>
       adds to varimax that each axis has the same cortical map in every subject, and the <strong>cross-subject consistency (CCA)</strong>
-      basis orders axes by how similar their cortical maps are across subjects. Two more: <strong>one-sided ICA</strong>
+      basis orders axes by how similar their cortical maps are across subjects. Two more: <strong>one-sided ICA</strong> <a class="cite" href="#ref-17">[17]</a>
       finds "detector" axes that a few images drive strongly, and <strong>individual differences</strong> finds the directions
       where each person's cortical map departs reliably from the group. To read an axis \(k\), we back-project
-      it to the cortex of each subject (its Haufe pattern, \(a_k=\operatorname{cov}(X,z_k)/\operatorname{var}(z_k)\))
+      it to the cortex of each subject (its Haufe pattern <a class="cite" href="#ref-15">[15]</a>, \(a_k=\operatorname{cov}(X,z_k)/\operatorname{var}(z_k)\))
       and look at the images that score highest and lowest on it. No labels are used; the names come from the top images.</p>
   </div>
   <div id="fig-dims" class="diagram wide-diagram"></div>
@@ -702,7 +702,7 @@
   <h3 class="sub" id="eval-rsa">RSA: is the whole geometry preserved?</h3>
   <div class="row-12">
     <div class="text-col">
-      <p>Retrieval checks one image at a time. Representational similarity analysis (RSA) checks the global structure:
+      <p>Retrieval checks one image at a time. Representational similarity analysis (RSA) <a class="cite" href="#ref-19">[19]</a> checks the global structure:
         compute the dissimilarities between all pairs of images in each space (the RDM) and correlate the two RDMs.</p>
       $$\mathrm{RSA}=\rho\big(\mathrm{RDM}_{a},\,\mathrm{RDM}_{b}\big)$$
       <p>Here \(a,b\) are two repeats of one subject (Task 1) or two subjects (Task 2).</p>
@@ -771,7 +771,7 @@
   <!-- comparison -->
   <h3 class="sub">Baselines · How does it compare?</h3>
   <p>The same cross-subject retrieval (Task 2, averaged over the 56 subject pairs), now for other ways of building a common
-    space: no alignment at all, matching the two clouds directly (optimal transport), mapping every subject to the features of
+    space: no alignment at all, matching the two clouds directly (optimal transport <a class="cite" href="#ref-20">[20]</a>), mapping every subject to the features of
     an AI model, and supervised alignment that is allowed to use images seen by both subjects. Our method uses none of these
     shared resources and still beats the AI-model spaces, coming close to the supervised methods.</p>
   <div class="card chart-card">
@@ -783,7 +783,7 @@
 
   <!-- model-brain alignment -->
   <h3 class="sub">Task 3 · Brains vs. AI models</h3>
-  <p>Can an AI model's embedding of an image predict a brain's embedding of it? We map each model's final-layer features into
+  <p>Can an AI model's embedding of an image predict a brain's embedding of it? We map each model's final-layer features (DINOv2 <a class="cite" href="#ref-21">[21]</a>, CLIP <a class="cite" href="#ref-22">[22]</a>, ViT <a class="cite" href="#ref-23">[23]</a>, all-MiniLM <a class="cite" href="#ref-24">[24]</a>) into
     each subject's space and run the same retrieval.</p>
   <div id="fig-model-brain" class="diagram wide-diagram"></div>
   <div class="row-12">
@@ -861,6 +861,25 @@
     <li id="ref-3">J. V. Haxby et al. <a href="https://doi.org/10.1016/j.neuron.2011.08.026" target="_blank" rel="noopener">A common, high-dimensional model of the representational space in human ventral temporal cortex</a>. <em>Neuron</em> 72(2), 2011.</li>
     <li id="ref-4">E. J. Allen et al. <a href="https://doi.org/10.1038/s41593-021-00962-x" target="_blank" rel="noopener">A massive 7T fMRI dataset to bridge cognitive neuroscience and artificial intelligence</a>. <em>Nature Neuroscience</em> 25, 2022.</li>
     <li id="ref-5">G. Dar. <a href="https://arxiv.org/abs/2510.02348" target="_blank" rel="noopener">mini-vec2vec: Scaling universal geometry alignment with linear transformations</a>. arXiv:2510.02348, 2026.</li>
+    <li id="ref-6">T.-Y. Lin et al. <a href="https://arxiv.org/abs/1405.0312" target="_blank" rel="noopener">Microsoft COCO: Common objects in context</a>. <em>ECCV</em>, 2014.</li>
+    <li id="ref-7">B. Fischl, M. I. Sereno, R. B. H. Tootell, A. M. Dale. <a href="https://doi.org/10.1002/(SICI)1097-0193(1999)8:4%3C272::AID-HBM10%3E3.0.CO;2-4" target="_blank" rel="noopener">High-resolution intersubject averaging and a coordinate system for the cortical surface</a>. <em>Human Brain Mapping</em> 8(4), 1999.</li>
+    <li id="ref-8">J. R. Kettenring. <a href="https://doi.org/10.1093/biomet/58.3.433" target="_blank" rel="noopener">Canonical analysis of several sets of variables</a>. <em>Biometrika</em> 58(3), 1971.</li>
+    <li id="ref-9">A. Tenenhaus, M. Tenenhaus. Regularized generalized canonical correlation analysis. <em>Psychometrika</em> 76, 2011.</li>
+    <li id="ref-10">A. van den Oord, Y. Li, O. Vinyals. <a href="https://arxiv.org/abs/1807.03748" target="_blank" rel="noopener">Representation learning with contrastive predictive coding</a>. arXiv:1807.03748, 2018.</li>
+    <li id="ref-11">P. H. Schönemann. <a href="https://doi.org/10.1007/BF02289451" target="_blank" rel="noopener">A generalized solution of the orthogonal Procrustes problem</a>. <em>Psychometrika</em> 31, 1966.</li>
+    <li id="ref-12">P. J. Besl, N. D. McKay. <a href="https://doi.org/10.1109/34.121791" target="_blank" rel="noopener">A method for registration of 3-D shapes</a>. <em>IEEE TPAMI</em> 14(2), 1992.</li>
+    <li id="ref-13">A. Singer. <a href="https://doi.org/10.1016/j.acha.2010.02.001" target="_blank" rel="noopener">Angular synchronization by eigenvectors and semidefinite programming</a>. <em>Applied and Computational Harmonic Analysis</em> 30(1), 2011.</li>
+    <li id="ref-14">L. Wang, A. Singer. <a href="https://doi.org/10.1093/imaiai/iat005" target="_blank" rel="noopener">Exact and stable recovery of rotations for robust synchronization</a>. <em>Information and Inference</em> 2(2), 2013.</li>
+    <li id="ref-15">S. Haufe et al. <a href="https://doi.org/10.1016/j.neuroimage.2013.10.067" target="_blank" rel="noopener">On the interpretation of weight vectors of linear models in multivariate neuroimaging</a>. <em>NeuroImage</em> 87, 2014.</li>
+    <li id="ref-16">H. F. Kaiser. <a href="https://doi.org/10.1007/BF02289233" target="_blank" rel="noopener">The varimax criterion for analytic rotation in factor analysis</a>. <em>Psychometrika</em> 23, 1958.</li>
+    <li id="ref-17">A. Hyvärinen. <a href="https://doi.org/10.1109/72.761722" target="_blank" rel="noopener">Fast and robust fixed-point algorithms for independent component analysis</a>. <em>IEEE Transactions on Neural Networks</em> 10(3), 1999.</li>
+    <li id="ref-18">M. F. Glasser et al. <a href="https://doi.org/10.1038/nature18933" target="_blank" rel="noopener">A multi-modal parcellation of human cerebral cortex</a>. <em>Nature</em> 536, 2016.</li>
+    <li id="ref-19">N. Kriegeskorte, M. Mur, P. A. Bandettini. <a href="https://doi.org/10.3389/neuro.06.004.2008" target="_blank" rel="noopener">Representational similarity analysis: connecting the branches of systems neuroscience</a>. <em>Frontiers in Systems Neuroscience</em> 2, 2008.</li>
+    <li id="ref-20">G. Peyré, M. Cuturi, J. Solomon. <a href="https://proceedings.mlr.press/v48/peyre16.html" target="_blank" rel="noopener">Gromov–Wasserstein averaging of kernel and distance matrices</a>. <em>ICML</em>, 2016.</li>
+    <li id="ref-21">M. Oquab et al. <a href="https://openreview.net/forum?id=a68SUt6zFt" target="_blank" rel="noopener">DINOv2: Learning robust visual features without supervision</a>. <em>TMLR</em>, 2024.</li>
+    <li id="ref-22">A. Radford et al. <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">Learning transferable visual models from natural language supervision</a>. <em>ICML</em>, 2021.</li>
+    <li id="ref-23">A. Steiner et al. <a href="https://openreview.net/forum?id=4nPswr1KcP" target="_blank" rel="noopener">How to train your ViT? Data, augmentation, and regularization in vision transformers</a>. <em>TMLR</em>, 2022.</li>
+    <li id="ref-24">N. Reimers, I. Gurevych. <a href="https://doi.org/10.18653/v1/D19-1410" target="_blank" rel="noopener">Sentence-BERT: Sentence embeddings using Siamese BERT-networks</a>. <em>EMNLP</em>, 2019.</li>
   </ol>
 </section>
 
@@ -875,20 +894,20 @@
 </footer>
 
 <div id="tooltip" class="tooltip" role="tooltip"></div>
-<script src="assets/js/data.js?v=29"></script>
-<script src="assets/hiw/hiw.js?v=29"></script>
-<script src="assets/js/main.js?v=29"></script>
-<script src="assets/js/hiw.js?v=29"></script>
-<script src="assets/js/method.js?v=29"></script>
-<script src="assets/js/extra.js?v=29"></script>
-<script src="assets/p2/p2.js?v=29"></script>
-<script src="assets/p3/p3.js?v=29"></script>
-<script src="assets/p4/p4.js?v=29"></script>
-<script src="assets/p5/p5.js?v=29"></script>
-<script src="assets/js/p2view.js?v=29"></script>
-<script src="assets/method/method_data.js?v=29"></script>
-<script src="assets/js/mview.js?v=29"></script>
-<script src="assets/js/toc.js?v=29"></script>
+<script src="assets/js/data.js?v=30"></script>
+<script src="assets/hiw/hiw.js?v=30"></script>
+<script src="assets/js/main.js?v=30"></script>
+<script src="assets/js/hiw.js?v=30"></script>
+<script src="assets/js/method.js?v=30"></script>
+<script src="assets/js/extra.js?v=30"></script>
+<script src="assets/p2/p2.js?v=30"></script>
+<script src="assets/p3/p3.js?v=30"></script>
+<script src="assets/p4/p4.js?v=30"></script>
+<script src="assets/p5/p5.js?v=30"></script>
+<script src="assets/js/p2view.js?v=30"></script>
+<script src="assets/method/method_data.js?v=30"></script>
+<script src="assets/js/mview.js?v=30"></script>
+<script src="assets/js/toc.js?v=30"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>

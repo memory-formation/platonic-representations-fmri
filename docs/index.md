@@ -230,6 +230,25 @@ only.
 3. J. V. Haxby et al. A common, high-dimensional model of the representational space in human ventral temporal cortex. Neuron 72(2), 2011. https://doi.org/10.1016/j.neuron.2011.08.026
 4. E. J. Allen et al. A massive 7T fMRI dataset to bridge cognitive neuroscience and artificial intelligence. Nature Neuroscience 25, 2022. https://doi.org/10.1038/s41593-021-00962-x
 5. G. Dar. mini-vec2vec: Scaling universal geometry alignment with linear transformations. arXiv:2510.02348, 2026. https://arxiv.org/abs/2510.02348
+6. T.-Y. Lin et al. Microsoft COCO: Common objects in context. ECCV, 2014.
+7. B. Fischl et al. High-resolution intersubject averaging and a coordinate system for the cortical surface. Human Brain Mapping 8(4), 1999.
+8. J. R. Kettenring. Canonical analysis of several sets of variables. Biometrika 58(3), 1971.
+9. A. Tenenhaus, M. Tenenhaus. Regularized generalized canonical correlation analysis. Psychometrika 76, 2011.
+10. A. van den Oord, Y. Li, O. Vinyals. Representation learning with contrastive predictive coding. arXiv:1807.03748, 2018.
+11. P. H. Schönemann. A generalized solution of the orthogonal Procrustes problem. Psychometrika 31, 1966.
+12. P. J. Besl, N. D. McKay. A method for registration of 3-D shapes. IEEE TPAMI 14(2), 1992.
+13. A. Singer. Angular synchronization by eigenvectors and semidefinite programming. Applied and Computational Harmonic Analysis 30(1), 2011.
+14. L. Wang, A. Singer. Exact and stable recovery of rotations for robust synchronization. Information and Inference 2(2), 2013.
+15. S. Haufe et al. On the interpretation of weight vectors of linear models in multivariate neuroimaging. NeuroImage 87, 2014.
+16. H. F. Kaiser. The varimax criterion for analytic rotation in factor analysis. Psychometrika 23, 1958.
+17. A. Hyvärinen. Fast and robust fixed-point algorithms for independent component analysis. IEEE Transactions on Neural Networks 10(3), 1999.
+18. M. F. Glasser et al. A multi-modal parcellation of human cerebral cortex. Nature 536, 2016.
+19. N. Kriegeskorte, M. Mur, P. A. Bandettini. Representational similarity analysis: connecting the branches of systems neuroscience. Frontiers in Systems Neuroscience 2, 2008.
+20. G. Peyré, M. Cuturi, J. Solomon. Gromov–Wasserstein averaging of kernel and distance matrices. ICML, 2016.
+21. M. Oquab et al. DINOv2: Learning robust visual features without supervision. TMLR, 2024.
+22. A. Radford et al. Learning transferable visual models from natural language supervision. ICML, 2021.
+23. A. Steiner et al. How to train your ViT? Data, augmentation, and regularization in vision transformers. TMLR, 2022.
+24. N. Reimers, I. Gurevych. Sentence-BERT: Sentence embeddings using Siamese BERT-networks. EMNLP, 2019.
 
 Funded by MICIU/AEI, projects PID2022-140426NB-I00 and PID2025-170225NB-I00, co-funded by ERDF, and the CERCA Programme,
 Generalitat de Catalunya.

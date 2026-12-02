@@ -134,7 +134,7 @@
       for (let s = 1; s <= 8; s++) $(`axes-S${s}`).src = `${dir}/axis${k}_S${s}.webp`;
       strip("axes-top", a.top); strip("axes-bottom", a.bottom);
       const nice = a.parcels.map((p) => p.replace(/^([LR])_/, "$1 ")).join(", ");
-      $("axes-parcels").innerHTML = `<strong>Strongest regions</strong> (HCP-MMP1): ${nice}`;
+      $("axes-parcels").innerHTML = `<strong>Strongest regions</strong> (HCP-MMP1 <a class="cite" href="#ref-18">[18]</a>): ${nice}`;
     }
     setBasis(BASES.ordered ? "ordered" : "varimax");
   })();
