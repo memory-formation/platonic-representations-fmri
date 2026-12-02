@@ -341,9 +341,15 @@
   (function recon() {
     const host = $("recon-widget"), Q = window.P3;
     if (!host || !Q) return;
-    const st = { id: Q.examples[0], src: 2, tgt: 1 };
+    const st = { id: Q.examples[0], src: 2, tgt: 1, mode: "measured" };
+    const R6 = window.P6 ? window.P6.r : null;
     const btns = (arr, cur) => arr.map((v) => `<button data-v="${v}" class="${v === cur ? "on" : ""}">S${v}</button>`).join("");
     host.innerHTML = `
+      <div class="rc-target"><span class="hint-sm">Target</span>
+        <select id="rc-mode" aria-label="Reconstruction target">
+          <option value="measured">Measured activity</option>
+          ${R6 ? '<option value="explainable">Explainable activity (noise-ceiling normalised)</option>' : ""}
+        </select><span class="hint-sm" id="rc-mode-note"></span></div>
       <div class="rc-head"><div class="rc-thumbs" id="rc-thumbs"></div>
         <div class="rc-sel"><span class="hint-sm">from</span><div class="toggle small" id="rc-src">${btns(Q.sources, st.src)}</div>
           <span class="hint-sm">to</span><div class="toggle small" id="rc-tgt">${btns(Q.targets, st.tgt)}</div></div></div>
@@ -359,18 +365,16 @@
         <div class="rc-node"><svg class="rc-trap" viewBox="0 0 48 62"><polygon points="2,13 46,2 46,60 2,49"/><text x="25" y="36" text-anchor="middle"><tspan font-style="italic">D</tspan><tspan id="rc-d" font-size="9" dy="4"></tspan></text></svg><span id="rc-d-lab"></span></div>
         <div class="rc-arrow">→</div>
         <div class="rc-node map"><img id="rc-pred" alt="predicted map"><span id="rc-pred-lab"></span></div>
-        <div class="rc-arrow both">⇄<small>Pearson r</small><b id="rc-r">…</b></div>
+        <div class="rc-arrow both">⇄<small id="rc-r-lab">Pearson r</small><b id="rc-r">…</b></div>
         <div class="rc-node map"><img id="rc-meas" alt="measured map of the target subject"><span id="rc-meas-lab"></span></div>
       </div>
       <img class="rc-cbar" src="assets/p3/recon/colorbar.png" alt="colour scale">
       <p class="hint-sm rc-foot">r is computed between the predicted and measured maps within visual cortex (nsdgeneral) for this image.
         Choosing the same subject as source and target gives the within-subject prediction.</p>
-      <p class="rc-sub">How well each vertex is predicted for target S1 (Pearson r over the 515 test images)</p>
-      <div class="rc-grid two">
-        <figure><img loading="lazy" src="assets/p2/recon/r_within.webp" alt=""><figcaption>S1's decoder, S1's embeddings</figcaption></figure>
-        <figure><img loading="lazy" src="assets/p2/recon/r_cross.webp" alt=""><figcaption>S1's decoder, other subjects' embeddings (mean of 7)</figcaption></figure>
-      </div>
-      <img class="rc-cbar" src="assets/p2/recon/colorbar_r.png" alt="colour scale for r">`;
+      <p class="rc-sub" id="rc-sub"></p>
+      <div class="rc-grid" id="rc-rmaps"></div>
+      <div class="rc-cbars"><img class="rc-cbar" id="rc-rcbar" alt="colour scale"><img class="rc-cbar" id="rc-nccbar" src="assets/p6/colorbar_nc.png" alt="colour scale of the noise ceiling"></div>`;
+    $("rc-mode").addEventListener("change", () => { st.mode = $("rc-mode").value; draw(); });
     chips($("rc-thumbs"), Q.examples.map((id) => [id, `<img loading="lazy" src="assets/hiw/img_${id}.jpg" alt="">`]), (v) => { st.id = v; draw(); }, st.id);
     [["rc-src", "src"], ["rc-tgt", "tgt"]].forEach(([id, key]) => $(id).addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -388,8 +392,25 @@
       $("rc-pred-lab").textContent = src === tgt ? `predicted S${tgt} (own)` : `predicted S${tgt}`;
       $("rc-meas").src = `assets/p3/recon/measured_S${tgt}_${id}.webp`;
       $("rc-meas-lab").textContent = `measured S${tgt}`;
-      const r = Q.r[`${src}_${tgt}_${id}`];
-      $("rc-r").textContent = r === undefined ? "–" : r.toFixed(2);
+      const ex = st.mode === "explainable";
+      const key = `${src}_${tgt}_${id}`;
+      let r = Q.r[key];
+      if (ex && R6 && R6[key]) r = R6[key][1];
+      $("rc-r-lab").textContent = ex ? "r / ceiling" : "Pearson r";
+      $("rc-r").textContent = r === undefined ? "–" : (ex && r >= 1 ? "≥ 1.00" : r.toFixed(2));
+      $("rc-mode-note").textContent = ex ? "r divided by the noise ceiling: 1 = all the reproducible signal" : "";
+      // per-vertex maps follow the chosen target subject
+      const d = "assets/p6";
+      $("rc-sub").textContent = ex
+        ? `Share of the explainable signal recovered at each vertex, target S${tgt} (r / √noise ceiling, 515 test images; grey: unreliable vertices)`
+        : `How well each vertex is predicted, target S${tgt} (Pearson r over the 515 test images)`;
+      const maps = ex
+        ? [[`${d}/rnorm_within_S${tgt}.webp`, `S${tgt}'s decoder, S${tgt}'s embeddings`], [`${d}/rnorm_cross_S${tgt}.webp`, `S${tgt}'s decoder, other subjects' embeddings (mean of 7)`], [`${d}/nc_S${tgt}.webp`, `noise ceiling of S${tgt}`]]
+        : [[`${d}/r_within_S${tgt}.webp`, `S${tgt}'s decoder, S${tgt}'s embeddings`], [`${d}/r_cross_S${tgt}.webp`, `S${tgt}'s decoder, other subjects' embeddings (mean of 7)`]];
+      $("rc-rmaps").className = "rc-grid " + (ex ? "three" : "two");
+      $("rc-rmaps").innerHTML = maps.map(([src2, cap]) => `<figure><img loading="lazy" src="${src2}" alt=""><figcaption>${cap}</figcaption></figure>`).join("");
+      $("rc-rcbar").src = ex ? `${d}/colorbar_rnorm.png` : `${d}/colorbar_r.png`;
+      $("rc-nccbar").style.display = ex ? "" : "none";
     }
     draw();
   })();

@@ -10,7 +10,7 @@
     items.push({ el: sec, label: h2.textContent.trim(), level: 1, id: sec.id, sec: secIdx });
     sec.querySelectorAll(":scope > h3.sub, :scope > h3.section-title").forEach((h) => {
       if (!h.id) h.id = slug(h.textContent);
-      items.push({ el: h, label: h.textContent.trim().replace(/^Intuition: /, "Intuition"), level: 2, id: h.id, sec: secIdx });
+      items.push({ el: h, label: h.textContent.trim(), level: 2, id: h.id, sec: secIdx });
     });
   });
   const nav = document.createElement("nav");

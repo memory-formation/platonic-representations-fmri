@@ -390,6 +390,24 @@
   })();
 
   // ------------------------------------------------------------------ bibtex copy
+  // the header "BibTeX" button jumps to the entry and copies it at once
+  const bibTop = document.querySelector('.links a[href="#bibtex"]');
+  // copy with the Clipboard API, falling back to a hidden textarea (older browsers, non-secure contexts)
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise((ok, fail) => {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? ok() : fail(); } catch (e) { fail(e); } finally { ta.remove(); }
+    });
+  }
+  if (bibTop) bibTop.addEventListener("click", () => {
+    const old = bibTop.innerHTML, b = document.getElementById("bib-copy");
+    copyText(document.getElementById("bib-text").textContent)
+      .then(() => { bibTop.textContent = "BibTeX copied ✓"; b.textContent = "Copied"; })
+      .catch(() => { bibTop.textContent = "BibTeX ↓"; })
+      .finally(() => setTimeout(() => { bibTop.innerHTML = old; b.textContent = "Copy"; }, 1800));
+  });
   document.getElementById("bib-copy").addEventListener("click", (e) => {
     navigator.clipboard.writeText(document.getElementById("bib-text").textContent).then(() => {
       e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy"), 1500);
