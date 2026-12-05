@@ -356,7 +356,8 @@
           because each encoder picks its axes arbitrarily.</li>
         <li><strong>One rotation.</strong> A rotation changes the orientation but keeps every distance, so one rotation makes
           the two clouds overlap. Because the shape is not symmetric, only one rotation fits, and it can be found by matching
-          shapes, without knowing which circle goes with which square.</li>
+          the overall shapes of the two clouds—even though during training the two subjects saw <em>different</em> images
+          sampled from the same natural-image distribution.</li>
       </ul>
       <div class="demo-controls">
         <button class="btn small" id="demo-play">&#9654; Align</button>
@@ -368,7 +369,7 @@
       <div class="demo-stats">
         <div class="r1-line"><span class="big">R@1: <span id="demo-r1">0.00</span></span><span class="lbl">Recall@1 (R@1): fraction of images whose nearest square is their own match</span></div>
       </div>
-      <p class="note">Hover a point to see its image; drag the cloud or use the slider. Toy 2-D illustration with real images; real embeddings have 128 dimensions.</p>
+      <p class="note">Hover a point to see its image; drag the cloud or use the slider. Toy 2-D illustration with real test images (shown paired here only so you can visually check R@1; training uses disjoint images per subject). Real embeddings have 128 dimensions.</p>
     </div>
     <div class="demo-canvas-wrap"><canvas id="demo-canvas" width="520" height="520" aria-label="Interactive alignment of two point clouds"></canvas>
       <div class="demo-legend" id="demo-legend"></div></div>
@@ -679,6 +680,11 @@
       </div>
     </div>
   </div>
+  <p class="note" style="margin: 18px 0 10px;">
+    <strong>How to read the explorer below:</strong> each numbered button (<strong>1–16</strong>) selects one of the top
+    axes of the 128-D shared space under the chosen basis. An image's <strong>score</strong> is its coordinate (projection)
+    along that axis—<em>Highest scores</em> and <em>Lowest scores</em> show the test images at the two extremes of that direction.
+  </p>
   <div class="card axes-card" id="axes-widget"></div>
 </section>
 
@@ -784,16 +790,21 @@
 
   <!-- model-brain alignment -->
   <h3 class="sub">Task 3 · Brains vs. AI models</h3>
-  <p>Can an AI model's embedding of an image predict a brain's embedding of it? We map each model's final-layer features (DINOv2 <a class="cite" href="#ref-21">[21]</a>, CLIP <a class="cite" href="#ref-22">[22]</a>, ViT <a class="cite" href="#ref-23">[23]</a>, all-MiniLM <a class="cite" href="#ref-24">[24]</a>) into
-    each subject's space and run the same retrieval.</p>
+  <p>Can an AI model's embedding of an image predict a brain's embedding of it? For each model
+    (DINOv2 <a class="cite" href="#ref-21">[21]</a>, CLIP <a class="cite" href="#ref-22">[22]</a>, ViT <a class="cite" href="#ref-23">[23]</a>, all-MiniLM <a class="cite" href="#ref-24">[24]</a>),
+    we extract its final-layer features and fit a supervised regression mapping <strong>AI features → brain embeddings</strong>
+    on each subject's training images (using paired image–brain examples). We then apply that learned mapping to the
+    held-out test images and evaluate retrieval against the subject's true test brain embeddings. We compare two
+    constraints on the mapping: <strong>ridge regression</strong> allows any linear transformation, whereas a
+    <strong>semi-orthogonal</strong> map only rotates—like our brain-to-brain alignment—so it succeeds only if the two
+    geometries match.</p>
   <div id="fig-model-brain" class="diagram wide-diagram"></div>
   <div class="row-12">
     <div class="text-col">
-      <h4>Two ways to map a model to a brain</h4>
-      <p><strong>Ridge regression</strong> fits any linear map (with paired images). A <strong>semi-orthogonal</strong> map
-        only rotates, like our brain-to-brain alignment: it succeeds only if the two geometries are the same.</p>
-      <p>Models predict brains with ridge (best R@1 0.51, DINOv2) but much less with a rotation (best 0.29), and both stay
-        below brain-to-brain alignment in the shared space (0.82): brains are closer to each other than to models.</p>
+      <h4>Brains align better with brains than with AI models</h4>
+      <p>Models predict brains reasonably well with flexible ridge regression (best R@1 0.51, DINOv2), but drop sharply
+        when restricted to a rotation (best 0.29). Both stay well below unsupervised brain-to-brain alignment in the
+        shared space (0.82): human brains are geometrically closer to each other than to AI models.</p>
     </div>
     <div class="fig-col"><div id="model-brain-chart" class="chart"></div></div>
   </div>
@@ -907,10 +918,10 @@
 <script src="assets/p5/p5.js?v=34"></script>
 <script src="assets/p6/p6.js?v=34"></script>
 <script src="assets/p7/p7.js?v=34"></script>
-<script src="assets/js/p2view.js?v=34"></script>
+<script src="assets/js/p2view.js?v=35"></script>
 <script src="assets/method/method_data.js?v=34"></script>
 <script src="assets/js/mview.js?v=34"></script>
-<script src="assets/js/toc.js?v=34"></script>
+<script src="assets/js/toc.js?v=35"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>

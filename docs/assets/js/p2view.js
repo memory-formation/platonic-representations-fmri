@@ -87,7 +87,7 @@
         desc: "No criterion: the first 16 coordinates of the shared space exactly as the spectral synchronisation returns them. They span nearly the same subspace as the top 16 PCA axes (42.3% vs 44.0% of the variance), but each axis has an arbitrary orientation, so axes are bipolar and the later ones mix several categories." },
       ordered: { name: "Cross-subject consistency (CCA)", angle: 10,
         tex: String.raw`R^*=\arg\max_R\sum_k w_k\,c_k(R)`,
-        desc: "c_k is the mean correlation between the cortical maps of axis k in every pair of subjects; decreasing weights w_k put the most consistent axes first." },
+        desc: String.raw`\(c_k\) is the mean correlation between the cortical maps of axis \(k\) in every pair of subjects; decreasing weights \(w_k\) put the most consistent axes first.` },
       pca: { name: "PCA", angle: 32,
         tex: String.raw`\bar Z^\top\bar Z=V\Lambda V^\top,\qquad R^*=V\ \ (\lambda_1\ge\lambda_2\ge\dots)`,
         desc: "Axes ordered by the variance of the image scores: broad contrasts first." },
@@ -96,22 +96,30 @@
         desc: "Each image scores high on few axes, so axes become sparse and category-like (on whitened scores this is the same as kurtosis-maximising ICA)." },
       hybrid: { name: "Hybrid", angle: 62,
         tex: String.raw`R^*=\arg\max_R\ \mathrm{varimax}(\bar Z R)+\lambda\sum_k c_k(R)`,
-        desc: "Varimax plus the requirement that each axis has the same cortical map in every subject (c_k as above, λ = 1)." },
+        desc: String.raw`Varimax plus the requirement that each axis has the same cortical map in every subject (\(c_k\) as above, \(\lambda = 1\)).` },
       ica_skew: { name: "One-sided ICA", angle: 18,
         tex: String.raw`R^*=\arg\max_R\sum_k\big|\,\mathbb{E}_i\big[(s_i^\top r_k)^3\big]\big|`,
         desc: "Maximises the skewness of each axis: a long positive tail, so each axis behaves like a detector that a few images switch on strongly." },
       idio: { name: "Individual differences", angle: 78,
         tex: String.raw`Q\,r_k=\mu_k\,W\,r_k`,
-        desc: "Q is the covariance, across two halves of the images, of each subject's deviation from the group map; W the total map covariance. Axes come first where subjects differ reliably: here the subject maps, not the group map, are the point." },
+        desc: String.raw`\(Q\) is the covariance, across two halves of the images, of each subject's deviation from the group map; \(W\) the total map covariance. Axes come first where subjects differ reliably: here the subject maps, not the group map, are the point.` },
     };
     const sel = $("bases-sel"), asel = $("axes-basis");
     const opts = ["spectral", "ordered", "pca", "varimax", "hybrid", "ica_skew", "idio"].filter((b) => BASES[b]).map((b) => `<option value="${b}">${BINFO[b].name}</option>`).join("");
     [sel, asel].forEach((x) => { if (!x) return; x.innerHTML = opts; x.addEventListener("change", () => { if (BASES[x.value]) setBasis(x.value); }); });
     function renderEq(b) {
       const host = $("bases-eq"); if (!host) return;
-      if (window.katex) katex.render(BINFO[b].tex, host, { displayMode: true, throwOnError: false });
-      else { host.textContent = ""; window.addEventListener("load", () => renderEq(basis), { once: true }); }
-      $("bases-desc").textContent = BINFO[b].desc;
+      const desc = $("bases-desc");
+      if (desc) desc.textContent = BINFO[b].desc;
+      if (window.katex) {
+        katex.render(BINFO[b].tex, host, { displayMode: true, throwOnError: false });
+        if (desc && window.renderMathInElement) {
+          renderMathInElement(desc, { delimiters: [{ left: "\\(", right: "\\)", display: false }] });
+        }
+      } else {
+        host.textContent = "";
+        window.addEventListener("load", () => renderEq(basis), { once: true });
+      }
       if (window.__drawBases) window.__drawBases(BINFO[b].angle);
     }
     function setBasis(b) {

@@ -31,11 +31,10 @@
     let sec = cur;
     while (sec > 0 && items[sec].level > 1) sec--;
     links.forEach((a, k) => a.classList.toggle("parent", k === sec && sec !== cur));
-    // only the current section's subsections are shown; everything starts collapsed
-    const open = window.scrollY > 380 ? items[sec].sec : -1;
+    // show the current section's subsections and keep the TOC visible from the top
+    const open = items[sec] ? items[sec].sec : -1;
     nav.querySelectorAll("li.l2").forEach((li) => li.classList.toggle("open", +li.dataset.sec === open));
-    // show the panel once the header is out of view
-    nav.classList.toggle("visible", window.scrollY > 380);
+    nav.classList.add("visible");
   }
   window.addEventListener("scroll", spy, { passive: true });
   window.addEventListener("resize", spy);
